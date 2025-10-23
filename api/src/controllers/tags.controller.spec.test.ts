@@ -100,4 +100,89 @@ describe("tags.controller", () => {
       return tags;
     }
   });
+
+  describe("[GET] /api/tags/:id", () => {
+    it("should return the requested tag with all basic properties", async () => {
+      const databaseTag = await prisma.tag.create({ data: {
+        name: "Mon tag", author_id: author.id
+      }});
+
+      const { data: tag } = await adminRequester.get(`/tags/${databaseTag.id}`);
+
+      assert.partialDeepStrictEqual(tag, {
+        id: databaseTag.id,
+        name: databaseTag.name,
+        created_at: databaseTag.created_at.toISOString(),
+        updated_at: databaseTag.updated_at.toISOString(),
+      });
+    });
+
+    it("should return the requested with optional and associated properties", async () => {
+      const databaseTag = await prisma.tag.create({ data: {
+        name: "Mon tag",
+        author_id: author.id,
+        color: "#F0F",
+      }});
+
+      const { data: tag } = await adminRequester.get(`/tags/${databaseTag.id}`);
+
+      assert.partialDeepStrictEqual(tag, {
+        id: databaseTag.id,
+        name: databaseTag.name,
+        color: databaseTag.color,
+        author_id: author.id,
+        author: {
+          id: author.id,
+          firstname: author.firstname,
+          lastname: author.lastname
+        }
+      });
+    });
+
+    it("should return the whole tag hierarchy", async () => {
+      const devTag = await prisma.tag.create({ data: {
+        name: "Web dev",
+        author_id: author.id,
+      }});
+      const frontTag = await prisma.tag.create({ data: {
+        name: "Frontend",
+        author_id: author.id,
+        parent_tag_id: devTag.id
+      }});
+      const reactTag = await prisma.tag.create({ data: {
+        name: "React",
+        author_id: author.id,
+        parent_tag_id: frontTag.id
+      }});
+      const svelteTag = await prisma.tag.create({ data: {
+        name: "Svelte",
+        author_id: author.id,
+        parent_tag_id: frontTag.id
+      }});
+
+      const { data: tag } = await adminRequester.get(`/tags/${frontTag.id}`);
+
+      assert.partialDeepStrictEqual(tag, {
+        id: frontTag.id,
+        name: frontTag.name,
+        parent_tag_id: devTag.id,
+        parent_tag: {
+          id: devTag.id,
+          name: devTag.name
+        },
+        children_tags: [
+          { id: reactTag.id, name: reactTag.name },
+          { id: svelteTag.id, name: svelteTag.name },
+        ]
+      });
+    });
+
+    it("should return a 404 when the requested tag does not exist", async () => {
+      const UNEXISTING_ID = 42;
+
+      const { status } = await adminRequester.get(`/tags/${UNEXISTING_ID}`);
+
+      assert.equal(status, 404);
+    });
+  });
 });

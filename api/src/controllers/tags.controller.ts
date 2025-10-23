@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
 import z from "zod";
+import { parseIdFromParams } from "./utils.ts";
+import { NotFoundError } from "../lib/errors.ts";
 
 
 export async function getAllTags(req: Request, res: Response) {
@@ -28,4 +30,24 @@ export async function getAllTags(req: Request, res: Response) {
 
   // Respond to client
   res.json(tags);
+}
+
+export async function getOneTag(req: Request, res: Response) {
+  // Get ID from params
+  const tagId = await parseIdFromParams(req.params.id);
+
+  // Query database
+  const tag = await prisma.tag.findUnique({
+    where: { id: tagId },
+    include: {
+      author: { select: { id: true, firstname: true, lastname: true } },
+      parent_tag: true,
+      children_tags: true
+    }
+  });
+
+  if (! tag) { throw new NotFoundError("Tag not found"); }
+
+  // Respond to client
+  res.json(tag);
 }
