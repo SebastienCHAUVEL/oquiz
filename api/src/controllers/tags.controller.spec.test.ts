@@ -336,4 +336,43 @@ describe("tags.controller", () => {
       assert.equal(status, 403);
     });
   });
+
+  describe("[DELETE] /api/tags/:id", () => {
+    it("should delete the tags from the database", async () => {
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: author.id } });
+    
+      const { status } = await adminRequester.delete(`/tags/${tag.id}`);
+    
+      assert.equal(status, 204);
+      const remainingNumberOfTags = await prisma.tag.count();
+      assert.equal(remainingNumberOfTags, 0);
+    });
+
+    it("should delete the tag if the requester is an author that created the tag", async () => {
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: author.id } });
+      const httpRequester = buildAuthedRequester(author);
+
+      const { status } = await httpRequester.delete(`/tags/${tag.id}`);
+
+      assert.equal(status, 204);
+    });
+
+    it("should return a 403 when the requester is an author that is NOT the creator of the tag", async () => {
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: author.id } });
+      const anotherAuthor = await prisma.user.create({ data: generateFakeUser({ id: 42, role: "author" }) });
+      const httpRequester = buildAuthedRequester(anotherAuthor);
+
+      const { status } = await httpRequester.delete(`/tags/${tag.id}`);
+
+      assert.equal(status, 403);
+    });
+    
+    it("should return a 404 when the tag to delete does not exist", async () => {
+      const UNEXISTING_TAG_ID = 42;
+    
+      const { status } = await adminRequester.delete(`/tags/${UNEXISTING_TAG_ID}`);
+    
+      assert.equal(status, 404);
+    });
+  });
 });

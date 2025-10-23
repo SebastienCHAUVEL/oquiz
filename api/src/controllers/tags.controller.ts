@@ -117,6 +117,18 @@ export async function updateTag(req: Request, res: Response) {
   res.json(updatedTag);
 }
 
+export async function deleteTag(req: Request, res: Response) {
+  const tagId = await parseIdFromParams(req.params.id);
+
+  const tag = await prisma.tag.findUnique({ where: { id: tagId } });
+  if (! tag) { throw new NotFoundError("Tag not found"); }
+
+  assertUserCanManageTag(tag, req);
+
+  await prisma.tag.delete({ where: { id: tagId } });
+  res.status(204).json();
+}
+
 async function assertUniqueName(name: string) {
   const alreadyTakenName = !! await prisma.tag.count({ where: { name }});
   if (alreadyTakenName) { throw new ConflictError("Tag name is already taken"); }
