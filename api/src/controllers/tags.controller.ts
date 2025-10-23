@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import { prisma } from "../models/index.ts";
+import { prisma, type Tag } from "../models/index.ts";
 import z from "zod";
 import { parseIdFromParams } from "./utils.ts";
-import { ConflictError, NotFoundError } from "../lib/errors.ts";
+import { ConflictError, ForbiddenError, NotFoundError } from "../lib/errors.ts";
 
 
 export async function getAllTags(req: Request, res: Response) {
@@ -77,6 +77,46 @@ export async function createTag(req: Request, res: Response) {
   res.status(201).json(tag);
 }
 
+
+export async function updateTag(req: Request, res: Response) {
+  // Params and body parsing
+  const tagId = await parseIdFromParams(req.params.id);
+
+  const { name, color, parent_tag_id } = await z.object({
+    name: z.string().min(1).optional(),
+    color: z.string().regex(/^#(?:[0-9a-fA-F]{3}){1,2}$/, "color property should be an hexadecimal color such as #ff00ff when provided").nullable().optional(),
+    parent_tag_id: z.number().int().min(1).nullable().optional() // nullable => on peut RETIRER le parent_tag_id
+  }).parseAsync(req.body);
+
+  // Retrieve tag
+  const tag = await prisma.tag.findUnique({ where: { id: tagId } });
+  if (! tag) { throw new NotFoundError("Tag not found"); }
+  
+  // Permissions
+  assertUserCanManageTag(tag, req);
+  
+  // Other body validations
+  if (name) { await assertUniqueName(name); }
+  if (parent_tag_id) { await assertParentTagExistsWhenProvided(parent_tag_id); }
+  
+  // Update the tag 
+  const updatedTag = await prisma.tag.update({
+    where: { id: tagId },
+    data: {
+      // pour modifier les champs (si l'utilisateur rempli les valeurs)
+      ...(name && { name }),
+      ...(color && { color }),
+      ...(parent_tag_id && { parent_tag_id }),
+      // pour retirer le champs (si l'utilisateur choisi explicitement null)
+      ...(color === null && { color }), 
+      ...(parent_tag_id === null && { parent_tag_id }),
+    }
+  });
+
+  // Respond to client
+  res.json(updatedTag);
+}
+
 async function assertUniqueName(name: string) {
   const alreadyTakenName = !! await prisma.tag.count({ where: { name }});
   if (alreadyTakenName) { throw new ConflictError("Tag name is already taken"); }
@@ -87,4 +127,14 @@ async function assertParentTagExistsWhenProvided(parent_tag_id?: number) {
 
   const parentTag = await prisma.tag.findUnique({ where: { id: parent_tag_id } });
   if (! parentTag) { throw new NotFoundError(`Parent tag ${parent_tag_id} does not exist`); }
+}
+
+function assertUserCanManageTag(tag: Tag, req: Request) {
+  // Si l'utilisateur est administrateur, il a tous les droits sur le tag
+  if (req.userRole === "admin") { return; }
+
+  // Si l'utilisateur est author, et qu'il est le créateur du tag,  il a tous les droits sur le tag
+  if (req.userRole === "author" && req.userId === tag.author_id) { return; }
+
+  throw new ForbiddenError(`User ${req.userId} cannot manage tag ${tag.id}`);
 }

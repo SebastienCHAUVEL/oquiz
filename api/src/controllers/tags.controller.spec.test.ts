@@ -237,4 +237,103 @@ describe("tags.controller", () => {
       assert.equal(status, 404);
     });
   });
+
+  describe("[PATCH] /api/tags/:id", () => {
+    let tagToUpdate: Tag;
+
+    beforeEach(async () => {
+      tagToUpdate = await prisma.tag.create({ data: {
+        name: "Tag à mettre à jour",
+        author_id: author.id
+      }});
+    });
+
+    it("should return the updated tag", async () => {
+      const NEW_NAME = "Nouveau nom du tag";
+
+      const { status, data: tag } = await adminRequester.patch(`/tags/${tagToUpdate.id}`, { name: NEW_NAME });
+
+      assert.equal(status, 200);
+      assert.equal(tag.name, NEW_NAME);
+    });
+
+    it("should effectively update the tag in database", async () => {
+      const NEW_NAME = "Nouveau nom du tag";
+
+      await adminRequester.patch(`/tags/${tagToUpdate.id}`, { name: NEW_NAME });
+
+      const updatedTag = await prisma.tag.findUniqueOrThrow({ where: { id: tagToUpdate.id } });
+      assert.equal(updatedTag.name, NEW_NAME);
+    });
+
+    it("should update the color", async () => {
+      const NEW_COLOR = "#FF0000";
+
+      const { status, data: tag } = await adminRequester.patch(`/tags/${tagToUpdate.id}`, { color: NEW_COLOR });
+
+      assert.equal(status, 200);
+      assert.equal(tag.color, NEW_COLOR);
+    });
+
+    it("should update the parent tag", async () => {
+      const parentTag = await prisma.tag.create({ data: { name: "Parent Tag", author_id: author.id } });
+      const NEW_PARENT_TAG_ID = parentTag.id;
+
+      const { status, data: tag } = await adminRequester.patch(`/tags/${tagToUpdate.id}`, { parent_tag_id: NEW_PARENT_TAG_ID });
+
+      assert.equal(status, 200);
+      assert.equal(tag.parent_tag_id, NEW_PARENT_TAG_ID);
+    });
+
+    it("should unset the color when null is provided", async () => {
+      const tagWithColor = await prisma.tag.create({ data: {
+        name: "Tag avec couleur",
+        author_id: author.id,
+        color: "#FF0000"
+      }});
+
+      const { status, data: tag } = await adminRequester.patch(`/tags/${tagWithColor.id}`, { color: null });
+
+      assert.equal(status, 200);
+      assert.equal(tag.color, null);
+    });
+
+    it("should unset the parent tag when null is provided", async () => {
+      const parentTag = await prisma.tag.create({ data: { name: "Parent Tag", author_id: author.id } });
+      const tagWithParent = await prisma.tag.create({ data: {
+        name: "Tag avec parent",
+        author_id: author.id,
+        parent_tag_id: parentTag.id
+      }});
+
+      const { status, data: tag } = await adminRequester.patch(`/tags/${tagWithParent.id}`, { parent_tag_id: null });
+
+      assert.equal(status, 200);
+      assert.equal(tag.parent_tag_id, null);
+    });
+
+    it("should return a 409 when the new name is already taken", async () => {
+      const TAKEN_NAME = "Nom déjà pris";
+      await prisma.tag.create({ data: { name: TAKEN_NAME, author_id: author.id } });
+
+      const { status } = await adminRequester.patch(`/tags/${tagToUpdate.id}`, { name: TAKEN_NAME });
+
+      assert.equal(status, 409);
+    });
+
+    it("should return a 404 when the new parent tag does not exist in the database", async () => {
+      const { status } = await adminRequester.patch(`/tags/${tagToUpdate.id}`, { parent_tag_id: 42 });
+
+      assert.equal(status, 404);
+    });
+
+    it("should return a 403 when the author is not the creator of the tag", async () => {
+      const otherUser = await prisma.user.create({ data: generateFakeUser({ role: "author" }) });
+      const otherUserRequester = buildAuthedRequester(otherUser);
+
+      const { status } = await otherUserRequester.patch(`/tags/${tagToUpdate.id}`, { name: "New name" });
+
+      assert.equal(status, 403);
+    });
+  });
 });
