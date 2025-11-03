@@ -25,7 +25,7 @@ UC1 .> UC2 : <<include>>
 UC1 .> UC3 : <<include>>
 UC1 ..> UC4 : <<extends>>
 UC1 ..> UC5 : <<extends>>
-UC4 .> UC7 : <<extends>>
+UC4 .> UC6 : <<extends>>
 
 Technicien -- UC7
 
