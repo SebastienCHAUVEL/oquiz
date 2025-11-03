@@ -157,3 +157,25 @@ Ex :
 - Q. **qui peut créer/assigner les niveau de difficulté** 
   - seul les admin peuvent créer des nouveaux niveau
   - chaque auteur, peut piocher parmi la liste des niveaux existants, celui qui correspond le mieux à la question
+
+- Q. **Quelle architecture serait adaptée pour Oquiz** ?
+  - Si on prévilégier du SEO (ex: les données des quizzes doivent être référencé par les moteurs de recherche)
+    - ex : "Quiz de la tartiflette ?" --> O'quiz ! ✅
+    - ==> SSR pour les pages des quizzes
+
+  - Si on ne souhaite pas rendre accessible nos quizzes aux utilisateurs non connecté --> pas d'intérêt à les référencer sur les moteurs
+    - ex : "Quiz de la tartiflette ?" --> Pas d'O'quiz puisque de toute facon la page est protégé pour les membres connectés 
+    - ==> On peut profiter du dynamisme
+      - ex : la page de création d'un quiz (auteur)
+        - Option 1 : successions de plusieurs pages pour créer quiz puis questions puis réponse...
+        - Option 2 : un maxi formulaire où on renseigne tout d'un coup
+        - Option 3 : une seule page mais avec des appels successifs en tâches de fond (asynchrone) pour modifier la BDD
+          - Google FORM 
+
+==> Ici, on prévilégie l'approche **API / SPA** :
+- pour des raisons pédagogique (pratique, on ne s'occupe pas de la vue pendant ces 3 semaines -> focus sur l'API)
+- pour des raisons de dynamisme (certaines pages necessiteraient plusieurs appels API pour fonctionner de manière pratique)
+
+==> Sinon, on pourrait utiliser un meta framework 
+- NextJS / NuxtJS / SvelteKit / ... pour profiter de certains composants générés côté serveur (et d'autres côté client)
+
