@@ -10,8 +10,8 @@ Semaine 1 :
 
 Semaine 2 :
 
-- FERIÉ
 - CONGÉS
+- FERIÉ
 - SC02E01 : Docker
 - SC02E03 : Déploiement
 - SC02E03 : Tests automatisés
