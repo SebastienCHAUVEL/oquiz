@@ -111,7 +111,7 @@ Questions
 | Administrateur | ajouter une image à un projet                                  | rendre la page projet plus visuelle                                      |
 | Administrateur | recevoir une copie des demandes de contact par email           | suivre les leads entrants sans se connecter à l’interface admin          |
 | Administrateur | être notifié lorsqu’un message de contact est envoyé           | réagir rapidement aux demandes                                           |
-| Administrateur | gérer (CRUD) les technologies disponibles                      | garder un référentiel propre pour les technologies associées aux projets |
+| Administrateur | gérer (CRUD) les technologies disponibles                      | garder un référentiel propre pour les technologies aux projets |
 
 
 
