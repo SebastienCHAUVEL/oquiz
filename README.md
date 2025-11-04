@@ -56,6 +56,8 @@
 - [Node Weekly](https://nodeweekly.com/)
 - [Node Release Group](https://github.com/nodejs/Release)
 - [RGAA Critères et tests](https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests)
+- [Eco-conception](https://github.com/cnumr/best-practices)
+- [SEO](./docs/fiches/seo.md)
 - [Testing : JavaScript best practices](https://github.com/goldbergyoni/javascript-testing-best-practices)
 - [Testing : Node.js best practices](https://github.com/goldbergyoni/nodejs-testing-best-practices)
 - [Setup an Express projet in 2025](https://www.reactsquad.io/blog/how-to-set-up-express-5-in-2025)
