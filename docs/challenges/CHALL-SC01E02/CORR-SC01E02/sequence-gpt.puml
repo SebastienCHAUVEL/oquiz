@@ -1,0 +1,35 @@
+@startuml Fonctionnalité de prise de contact par mail
+
+actor Utilisateur
+participant "Interface Web" as UI
+participant "Serveur (Backend)" as Server
+database "Base de données Prospects" as DB
+participant "Service d'envoi de mails" as Mailer
+
+Utilisateur -> UI : Accède à la page de contact
+UI -> Utilisateur : Affiche le formulaire de contact
+
+Utilisateur -> UI : Remplit et soumet le formulaire
+UI -> Server : Envoie les données du formulaire
+
+alt Erreurs de validation (champs manquants ou invalides)
+    Server -> UI : Retourne les erreurs de formulaire
+    UI -> Utilisateur : Affiche les messages d’erreur
+else Formulaire valide
+    Server -> DB : Vérifie si l’email existe déjà
+    alt Email déjà présent
+        DB --> Server : Email trouvé
+        Server -> UI : Indique que l’email a déjà été utilisé
+        UI -> Utilisateur : Affiche le message "Email déjà renseigné"
+    else Nouvel email
+        DB --> Server : Aucun enregistrement trouvé
+        Server -> DB : Enregistre le nouveau prospect
+        DB --> Server : Confirmation d’insertion
+        Server -> Mailer : Envoie un mail de confirmation
+        Mailer --> Server : Accusé d’envoi OK
+        Server -> UI : Confirmation de la prise en charge
+        UI -> Utilisateur : Affiche "Votre demande de contact a été prise en compte. Un mail de confirmation vous a été envoyé."
+    end
+end
+
+@enduml
