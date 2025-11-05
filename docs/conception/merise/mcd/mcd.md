@@ -118,3 +118,14 @@ Règles :
 - associations : oval avec les cardialités de part et d'autre
   - verbe à l'indicatif ou l'infinitif
   - éventuellement à la voix passive
+
+## Notes
+
+![](./mcd.svg)
+
+![](../../../resources/screenshots/lecture-cardinalité.png)
+
+![](../../../resources/screenshots/question-choix.png)
+
+![](../../../resources/screenshots//user-quiz.png)
+
