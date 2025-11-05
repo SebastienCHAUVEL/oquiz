@@ -40,7 +40,7 @@ UTILISATEUR ---- 0,N ----- CREER ----- 1,1 ----- QUIZ
   - il _suffit_ d'ajouter une table de liaison avec deux clés étrangères qui pointent vers les clés primaires de part et d'autres
 
 
-## Version textuel
+## Version textuelle
 
 - **Etape 1** : traduire les tables
 - **Etape 2** : traduire les attributs + ID par table
