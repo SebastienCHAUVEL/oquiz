@@ -73,17 +73,21 @@ question (
   description
   anecdote
   wiki_link
+  quiz_id        #FK->quiz.id
+  level_id       #FK->level.id
 )
 
 choice (
   id             #PK
   description
   is_valid
+  question_id    #FK->question.id
 )
 
 tag (
   id             #PK
   nom
+  parent_id      #FK->tag.id
 )
 
 level (
@@ -92,11 +96,68 @@ level (
 )
 
 quiz_has_tag (
-  quiz_id     #FK->quiz.id     #PK (clé primaire composite)
-  tag_id      #FK->tag.id      #PK (clé primaire composite)
+  quiz_id        #FK->quiz.id     #PK (clé primaire composite)
+  tag_id         #FK->tag.id      #PK (clé primaire composite)
+)
+
+attempt (
+  id             #PK
+  user_id
+  quiz_id
+  score_max
+  score
+  date
 )
 ```
 
 **Clé primaire composite** :
-- il n'est pas possible d'avoir deux fois le même tag sur un même quiz
+- il n'est pas possible d'avoir deux fois le même tag sur un même quiz -> c'est ce que veut Jeff !
 - => unicité du couple quiz/tag
+- 
+
+```sql
+CREATE TABLE "quiz_has_tag" (
+  quiz_id INT NOT NULL REFERENCES quiz.id,
+  tag_id INT NOT NULL REFERENCES tag.id,
+  PRIMARY KEY (quiz_id, tag_id)
+);
+
+INSERT quiz_has_tag 
+  (quiz_id, tag_id) 
+VALUES
+  (1, 4),
+  (1, 7),
+  (2, 8),
+  (2, 4),
+  (1, 4) <-- ❌ interdit
+;
+```
+
+
+### Tag enfants / tag parent
+
+```sql
+-- Si on veut tous les TAGS ENFANTS
+SELECT * FROM "tag" WHERE parent_id IS NOT NULL;
+
+-- Si on veut tous les TAGS PARENT
+SELECT DISTINCT parent.* FROM "tag" AS parent JOIN "tag" AS child ON child.parent_id = parent.id;
+
+-- Si on veut tous les TAGS RACINE (sans parent)
+SELECT * FROM "tag" WHERE parent_id IS NULL;
+```
+
+```sql
+INSERT INTO "tag" 
+  ("id", "name", "parent_id")
+VALUES 
+  (1, 'Web dev', null),
+  (2, 'Frontend', 1),
+  (3, 'Backend', 1),
+  (4, 'Svelte', 2),
+  (5, 'React', 2)
+```
+
+## MLD (Schéma)
+
+
