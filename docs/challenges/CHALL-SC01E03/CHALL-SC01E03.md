@@ -2,7 +2,8 @@
 
 ## Rappel : Git Flow
 
-Penser à mettre à jour votre dépôt à l'aide du [Git Flow](../../fiches/gitflow.md), et à créer une branche dédiée pour réaliser le challenge.
+Penser à mettre à jour votre dépôt à l'aide du [Git Flow](../../fiches/gitflow.md), et à créer une **branche dédiée pour réaliser le challenge** : 
+- `git checkout -b SC01E03-challenge-modelisation-bdd`
 
 ## Objectif
 
