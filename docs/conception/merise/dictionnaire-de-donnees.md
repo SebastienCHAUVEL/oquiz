@@ -71,7 +71,7 @@ Ici, pour Oquiz, on choisit `PostgreSQL`
 | Nom du champ | Type      | UNIQUE | NON NULL | PK  | FK  | Exemple      | Par défaut  | Description du champ                 |
 | ------------ | --------- | ------ | -------- | --- | --- | ------------ | ----------- | ------------------------------------ |
 | `id`         | `INTEGER` | ✅     | ✅       | ✅  |     | 1            | `GENERATED` | Identifiant unique du tag            |
-| `nom`        | `TEXT`    | ✅     | ✅       | ❌  |     | "JavaScript" |             | Nom du tag                           |
+| `name`        | `TEXT`    | ✅     | ✅       | ❌  |     | "JavaScript" |             | Nom du tag                           |
 | `parent_id`  | `INTEGER` | ❌     | ❌       | ❌  | ✅  | 5            |             | Référence à un tag parent (`tag.id`) |
 
 
@@ -80,7 +80,7 @@ Ici, pour Oquiz, on choisit `PostgreSQL`
 | Nom du champ | Type      | UNIQUE | NON NULL | PK | FK | Exemple    | Par défaut  | Description du champ        |
 | ------------ | --------- | ------ | -------- | -- | -- | ---------- | ----------- | --------------------------- |
 | `id`         | `INTEGER` | ✅      | ✅        | ✅  |    | 1          | `GENERATED` | Identifiant du niveau       |
-| `nom`        | `TEXT`    | ✅      | ✅        | ❌  |    | "Débutant" |             | Nom du niveau de difficulté |
+| `name`        | `TEXT`    | ✅      | ✅        | ❌  |    | "Débutant" |             | Nom du niveau de difficulté |
 
 
 ## 🧩 Table `quiz_has_tag`
