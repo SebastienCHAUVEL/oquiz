@@ -5,6 +5,7 @@ Idée : faire l'inventaire des données du problème
 - les quizzes 
 - le titre du quiz
 - description du quiz
+- ses thèmes
 - les questions
   - l'énoncé de la question
   - son niveau de difficulté
