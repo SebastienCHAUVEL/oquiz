@@ -62,7 +62,7 @@
 - [Testing : Node.js best practices](https://github.com/goldbergyoni/nodejs-testing-best-practices)
 - [Setup an Express projet in 2025](https://www.reactsquad.io/blog/how-to-set-up-express-5-in-2025)
 - [Event Loop (Youtube)](https://www.youtube.com/watch?v=8aGhZQkoFbQ)
-
+- [ECMASCript Modules](https://gist.github.com/enzoclock/fc46aca692b914deef529b9852b257cf)
 
 ## Dépôts complémentaires
 

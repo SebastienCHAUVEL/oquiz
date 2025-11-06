@@ -1,18 +1,12 @@
 import express from "express";
 import { config } from "./config.ts";
+import { router as apiRouter } from "./src/routers/index.router.ts";
 
 // Create Express app
 const app = express();
 
-console.log(process.env);
-
 // Configure app
-app.get("/", (req, res) => {
-  const ip = req.ip;
-  const date = new Date();
-  const headers = req.headers;
-  res.json({ ip, date, headers });
-});
+app.use("/api", apiRouter);
 
 
 // Start a HTTP server
