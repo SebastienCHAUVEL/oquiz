@@ -1,1 +1,5 @@
+# Pas besoin de versionner les node_modules => npm install
 node_modules/
+
+# Pas besoin de versionner le dist => npm run build
+dist/
