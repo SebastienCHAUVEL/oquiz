@@ -6,3 +6,5 @@ dist/
 
 # On ne versionne pas pour des raisons de sécurité
 .env
+
+/generated/prisma
