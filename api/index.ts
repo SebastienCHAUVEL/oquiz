@@ -8,7 +8,6 @@ const app = express();
 // Configure app
 app.use("/api", apiRouter);
 
-
 // Start a HTTP server
 app.listen(config.port, () => {
   console.log(`Server started at http://localhost:${config.port}`);
