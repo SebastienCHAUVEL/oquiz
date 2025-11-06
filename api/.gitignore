@@ -3,3 +3,6 @@ node_modules/
 
 # Pas besoin de versionner le dist => npm run build
 dist/
+
+# On ne versionne pas pour des raisons de sécurité
+.env

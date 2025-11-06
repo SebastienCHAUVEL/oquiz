@@ -1,7 +1,10 @@
 import express from "express";
+import { config } from "./config.ts";
 
 // Create Express app
 const app = express();
+
+console.log(process.env);
 
 // Configure app
 app.get("/", (req, res) => {
@@ -11,9 +14,9 @@ app.get("/", (req, res) => {
   res.json({ ip, date, headers });
 });
 
+
 // Start a HTTP server
-const port = 3000;
-app.listen(port, () => {
-  console.log(`Server started at http://localhost:${port}`);
+app.listen(config.port, () => {
+  console.log(`Server started at http://localhost:${config.port}`);
 });
 
