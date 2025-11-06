@@ -34,6 +34,7 @@ search (
 	id
 	query
 	date
+	user_id
 )
 
 
