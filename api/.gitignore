@@ -7,4 +7,6 @@ dist/
 # On ne versionne pas pour des raisons de sécurité
 .env
 
-/generated/prisma
+# On ne versionne pas le client Prisma => npx prisma generate
+prisma/generated/
+
