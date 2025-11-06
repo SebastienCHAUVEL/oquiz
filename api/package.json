@@ -1,8 +1,13 @@
 {
   "name": "api",
   "description": "API Oquiz",
-  "keywords": ["plateforme de quizzes"],
+  "keywords": [
+    "plateforme de quizzes"
+  ],
   "author": "dublin@oclock.io",
   "license": "ISC",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
 }
