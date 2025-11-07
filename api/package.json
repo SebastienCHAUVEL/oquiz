@@ -1,0 +1,35 @@
+{
+  "name": "api",
+  "description": "API Oquiz",
+  "keywords": [
+    "plateforme de quizzes"
+  ],
+  "author": "dublin@oclock.io",
+  "license": "ISC",
+  "type": "module",
+  "scripts": {
+    "======= Pour la prod =======": "========================",
+    "build": "tsc",
+    "start": "node --env-file=.env dist/index.js",
+    "======= Pour le dev ========": "========================",
+    "dev": "node --watch --env-file=.env index.ts",
+    "======= Pour la BDD ========": "========================",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:reset": "prisma migrate reset --force",
+    "db:generate": "prisma generate",
+    "db:seed": "node --env-file=.env ./src/models/seeding.ts",
+    "db:reset": "npm run db:migrate:reset && npm run db:seed",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.5",
+    "@types/node": "^24.10.0",
+    "prisma": "^6.19.0",
+    "typescript": "^5.9.3"
+  }
+}
