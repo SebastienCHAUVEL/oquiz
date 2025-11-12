@@ -23,7 +23,7 @@ Penser à mettre à jour votre dépôt à l'aide du Git Flow, et à créer une b
 
 Créer un `Dockerfile` dans le dossier `client` de votre projet, permettant de lancer un serveur (`Vite`) pour le code client : 
 
-- Partir d'une image Node.js légère : `node:22-alpine`
+- Partir d'une image Node.js légère : `node:24-alpine`
 - Créer un répertoire de travail `/app`
 - Copier les fichiers `package.json` et `package-lock.json` 
 - Installer les dépendances
@@ -52,7 +52,6 @@ Bonus 1 : variables d'environnement
 La [documentation](https://docs.docker.com/build/building/variables/#env-usage-example) indique comment utiliser une variable d'environnement lors de l'étape de build de l'image. 
 
 - Modifier le Dockerfile afin de définir un argument (`ARG`) pour le build `VITE_API_BASE_URL` avec l'adresse de l'API.
-- Ajouter cet argument à l'environnement d'exécution (`ENV`) de l'étape de build afin que la valeur désirée soit incluse dans le bundle final 
 
 Re-générer une image, cette fois-ci en précisant une valeur pour l'adresse de l'API lors de la commande de build (`docker build --build-arg VITE_API_BASE_URL=......`).
 
@@ -78,7 +77,7 @@ Pour cela, Docker permet la création de `Dockerfile` en plusieurs étapes (`sta
 Modifier le `Dockerfile` afin de réaliser les étapes suivantes : 
 
 - **Étape 1 : Build de l'application**  
-  - Partir d'une image Node.js légère : `node:22-alpine`
+  - Partir d'une image Node.js légère : `node:24-alpine`
     - nommer cette étape `builder` (`AS builder`)
   - Créer un répertoire de travail `/app`
   - Copier les fichiers `package.json` et `package-lock.json`
@@ -107,7 +106,7 @@ Solution
 
 ```dockerfile
 # ==== Stage 1: Build the app ====
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
