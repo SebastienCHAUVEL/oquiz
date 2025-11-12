@@ -11,11 +11,15 @@ Pré-requis :
 ```bash
 # Installer les dépendances
 npm install --prefix api
+npm install --prefix client
 
 # Copier et ajuster les variables d'environnement pour l'API
 # (attention au port de la BDD si vous utilisez Docker)
 cp api/.env.example api/.env
 code api/.env
+
+cp client/.env.example client/.env
+code client/.env
 
 ```
 
