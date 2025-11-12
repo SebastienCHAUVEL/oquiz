@@ -6,3 +6,7 @@ export async function getAllUsers(req: Request, res: Response) {
 
   res.json(users);
 }
+
+export async function getOneUser(req: Request, res: Response) {
+  res.json({});
+}
