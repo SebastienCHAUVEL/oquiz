@@ -1,4 +1,7 @@
 # Idée : construire une image pour l'API qui contient : node:24 + code + les étapes de lancement
+# Créer l'image à partir du Dockerfile : 
+# - docker build -t NOM_IMAGE DOSSIER_CONTENANT_LE_DOCKERFILE
+# - docker build -t oquiz-api ./api
 
 # Partir d'une image existante
 FROM node:24
@@ -23,6 +26,10 @@ RUN npm run db:generate
 # Builder le code TS -> JS
 RUN npm run build
 
+# Convention/bonne pratique
+# Documenter le port utilisé par le service dans le conteneur
+EXPOSE 3000
+
 # Lancer le serveur (via CMD = au moment où le conteneur est généré)
-CMD [ "npm", "run", "start" ]
+CMD [ "npm", "run", "docker:start" ]
 

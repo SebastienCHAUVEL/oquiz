@@ -11,6 +11,7 @@
     "======= Pour la prod =======": "========================",
     "build": "tsc",
     "start": "node --env-file=.env dist/index.js",
+    "docker:start": "npm run db:migrate:deploy && node dist/index.js",
     "======= Pour le dev ========": "========================",
     "dev": "node --watch --env-file=.env index.ts",
     "======= Pour la BDD ========": "========================",
