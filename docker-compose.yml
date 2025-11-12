@@ -1,0 +1,60 @@
+# Lancer les services
+# docker compose -p NOM_DU_PROJET -f FICHIER_COMPOSE.YML up -d
+# docker compose -p oquiz -f docker-compose.yml up -d
+
+# Eteindre les services
+# docker compose -p oquiz down
+
+# Préciser nos différents services (conteneurs)
+services:
+  # remplace le lancement de la commande "docker run"
+  database:
+    image: postgres:18
+    restart: unless-stopped # redémarre la BDD si elle s'est arrêté (à moins qu'on l'ai stoppée manuellement). Ex : si on redemarre la machine -> redemarre la BDD
+    environment:
+      - POSTGRES_USER=oquiz
+      - POSTGRES_PASSWORD=oquiz
+      - POSTGRES_DB=oquiz
+    ports:
+      - 5433:5432
+    volumes:
+      - oquiz-volume:/var/lib/postgresql/18/docker
+    networks:
+      - oquiz-network
+
+  api:
+    build: # On image qu'on a pas encore créé l'image, notre docker compose utilisera cette option pour la créer
+      context: ./api # Quel est le contexte pour l'image
+      dockerfile: Dockerfile # Quel est le nom du Dockerfile
+    restart: unless-stopped
+    environment:
+      - ALLOWED_ORIGIN=*
+      - DATABASE_URL=postgres://oquiz:oquiz@database:5432/oquiz # On note le @database (on pointe vers le service database, qui embarque un serveur postgres qui, dans le conteneur, tourne sur le port 5432)
+    ports:
+      - 3001:3000
+    networks:
+      - oquiz-network
+    depends_on:
+      - database # On s'assure que le service 'database' tourne bien avant de lancer ce service 'api'
+
+  adminer:
+    image: adminer:5
+    restart: unless-stopped
+    ports:
+      - 8080:8080
+    networks:
+      - oquiz-network
+    depends_on:
+      - database
+
+# Si besoin de dossiers persistés à monter dans nos conteneur
+volumes:
+  oquiz-volume:
+  # Dossier sur l'hôte, gérer par Docker, mais hors du conteneur
+  # Pour persister nos données de postgres:18 sur le local PLUTOT que dans le conteneur
+  # (si le conteneur est supprimé, on ne perdra pas les données)
+
+# Si nos conteneurs ont besoin de communiquer entre eux
+networks:
+  oquiz-network:
+  # Pour faire communiquer notre BDD et notre API
