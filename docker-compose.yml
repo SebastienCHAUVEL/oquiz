@@ -27,7 +27,7 @@ services:
       context: ./api # Quel est le contexte pour l'image
       dockerfile: Dockerfile # Quel est le nom du Dockerfile
     restart: unless-stopped
-    environment:
+    environment: # Environnement au runtime -> au moment de lancer le conteneur
       - ALLOWED_ORIGIN=*
       - DATABASE_URL=postgres://oquiz:oquiz@database:5432/oquiz # On note le @database (on pointe vers le service database, qui embarque un serveur postgres qui, dans le conteneur, tourne sur le port 5432)
     ports:
@@ -36,6 +36,20 @@ services:
       - oquiz-network
     depends_on:
       - database # On s'assure que le service 'database' tourne bien avant de lancer ce service 'api'
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args: # Argument du build -> au moment de la création de l'image (car on fait le build du dist dans l'image)
+        - VITE_API_BASE_URL=http://localhost:3001/api
+    restart: unless-stopped
+    ports:
+      - 8000:80
+    networks:
+      - oquiz-network
+    depends_on:
+      - api
 
   adminer:
     image: adminer:5
