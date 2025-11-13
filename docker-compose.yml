@@ -1,6 +1,7 @@
 # Lancer les services
 # docker compose -p NOM_DU_PROJET -f FICHIER_COMPOSE.YML up -d
 # docker compose -p oquiz -f docker-compose.yml up -d
+# docker compose -p oquiz -f docker-compose.yml --env-file=.env.docker.example up -d
 
 # Eteindre les services
 # docker compose -p oquiz down
@@ -12,11 +13,11 @@ services:
     image: postgres:18
     restart: unless-stopped # redémarre la BDD si elle s'est arrêté (à moins qu'on l'ai stoppée manuellement). Ex : si on redemarre la machine -> redemarre la BDD
     environment:
-      - POSTGRES_USER=oquiz
-      - POSTGRES_PASSWORD=oquiz
-      - POSTGRES_DB=oquiz
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
     ports:
-      - 5433:5432
+      - ${DATABASE_PORT}:5432
     volumes:
       - oquiz-volume:/var/lib/postgresql/18/docker
     networks:
@@ -28,10 +29,10 @@ services:
       dockerfile: Dockerfile # Quel est le nom du Dockerfile
     restart: unless-stopped
     environment: # Environnement au runtime -> au moment de lancer le conteneur
-      - ALLOWED_ORIGIN=*
-      - DATABASE_URL=postgres://oquiz:oquiz@database:5432/oquiz # On note le @database (on pointe vers le service database, qui embarque un serveur postgres qui, dans le conteneur, tourne sur le port 5432)
+      - ALLOWED_ORIGIN=${ALLOWED_ORIGIN}
+      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB} # On note le @database (on pointe vers le service database, qui embarque un serveur postgres qui, dans le conteneur, tourne sur le port 5432)
     ports:
-      - 3001:3000
+      - ${API_PORT}:3000
     networks:
       - oquiz-network
     depends_on:
@@ -42,10 +43,10 @@ services:
       context: ./client
       dockerfile: Dockerfile
       args: # Argument du build -> au moment de la création de l'image (car on fait le build du dist dans l'image)
-        - VITE_API_BASE_URL=http://localhost:3001/api
+        - VITE_API_BASE_URL=${VITE_API_BASE_URL}
     restart: unless-stopped
     ports:
-      - 8000:80
+      - ${CLIENT_PORT}:80
     networks:
       - oquiz-network
     depends_on:
@@ -55,7 +56,7 @@ services:
     image: adminer:5
     restart: unless-stopped
     ports:
-      - 8080:8080
+      - ${ADMINER_PORT}:8080
     networks:
       - oquiz-network
     depends_on:
