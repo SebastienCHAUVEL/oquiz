@@ -62,6 +62,20 @@ services:
     depends_on:
       - database
 
+  proxy:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/conf.d/default.conf
+    ports:
+      - 80:80
+    depends_on:
+      - api
+      - client
+      - adminer
+    networks:
+      - oquiz-network
+
 # Si besoin de dossiers persistés à monter dans nos conteneur
 volumes:
   oquiz-volume:
