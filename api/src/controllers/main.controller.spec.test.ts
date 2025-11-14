@@ -12,4 +12,15 @@ describe("[GET] /api/health", () => {
     // ASSERT
     assert.ok(body.status);
   });
+
+  it("should return all other required properties", async () => {
+    // ACT
+    const httpResponse = await fetch(`${apiBaseUrl}/health`);
+    const body = await httpResponse.json();
+
+    // ASSERT
+    assert.ok(body.ip);
+    assert.ok(body.date);
+    assert.ok(body.headers);
+  });
 });
