@@ -10,7 +10,7 @@ describe("[GET] /levels", () => {
     // --> créer 2 niveaux
     const levels = await prisma.level.createManyAndReturn({ data: [
       { name: "Niveau 1"},
-      { name: "Niveau 2"} 
+      { name: "Niveau 2"}
     ] });
     
     // ACT
