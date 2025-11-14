@@ -24,7 +24,8 @@
     "db:studio": "prisma studio",
     "======= Pour les tests ========": "========================",
     "test:unit": "node --test ./src/**/*.unit.test.ts",
-    "test:unit:watch": "node --test --watch ./src/**/*.unit.test.ts"
+    "test:unit:watch": "node --test --watch ./src/**/*.unit.test.ts",
+    "test:spec": "node --test --env-file=./test/config/.env.test --import ./test/config/global-setup.ts ./src/**/*.spec.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
