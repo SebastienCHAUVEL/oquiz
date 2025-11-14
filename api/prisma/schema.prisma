@@ -27,3 +27,14 @@ model User {
 
   @@map("user") // Correspondance entre le model "User" (Majuscule) dans le code et la table "user" (minuscule) dans la BDD
 }
+
+model Level {
+  id Int @id @default(autoincrement())
+
+  name String @unique()
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  @@map("level")
+}

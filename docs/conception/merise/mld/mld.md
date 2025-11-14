@@ -86,13 +86,13 @@ choice (
 
 tag (
   id             #PK
-  nom
+  name
   parent_id      #FK->tag.id
 )
 
 level (
   id             #PK
-  nom
+  name
 )
 
 quiz_has_tag (
