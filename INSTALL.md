@@ -110,3 +110,21 @@ docker compose -p oquiz down
 # Relancer les services (en re-buildant les images au besoin)
 docker compose -f docker-compose.yml -p oquiz --env-file=.env.docker up -d --build
 ```
+
+
+
+## Environnement de test
+
+Pré-requis : 
+- Docker installé
+- Installer les dépendances 
+- Générer le client Prisma : `npm run db:generate --prefix api`
+
+```bash
+# Lancer les tests de l'API
+npm run test:unit --prefix api
+npm run test:spec --prefix api
+
+# Lancer les tests du client
+npm run test --prefix client
+```
