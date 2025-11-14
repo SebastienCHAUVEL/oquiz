@@ -17,5 +17,73 @@ describe("isComplexPassword", () => {
     assert.equal(result, false);
   });
 
+  it("should return false when the password does not contain a capital letter", () => {
+    // ARRANGE
+    const password = "h3llodublin!";
+  
+    // ACT
+    const result = isComplexPassword(password);
+  
+    // ASSERT
+    assert.equal(result, false);
+  });
+
+  it("should return false when the password does not contain a lowercased letter", () => {
+    // ARRANGE
+    const password = "H3LLODUBLIN!";
+  
+    // ACT
+    const result = isComplexPassword(password);
+  
+    // ASSERT
+    assert.equal(result, false);
+  });
+
+  it("should return false when the password does not contain a special character", () => {
+    // ARRANGE
+    const password = "H3lloDublin";
+  
+    // ACT
+    const result = isComplexPassword(password);
+  
+    // ASSERT
+    assert.equal(result, false);
+  });
+
+  it("should return false when the password does not contain a digit", () => {
+    // ARRANGE
+    const password = "HelloDublin";
+  
+    // ACT
+    const result = isComplexPassword(password);
+  
+    // ASSERT
+    assert.equal(result, false);
+  });
+
+
+  it("should return true when the password is complex", async () => {
+    // ARRANGE
+    const password = "H3lloDublin!";
+  
+    // ACT
+    const result = isComplexPassword(password);
+  
+    // ASSERT
+    assert.ok(result);
+  });
+
+
+  it("should accept 'lettre à accent' as special characters", () => {
+    // ARRANGE
+    const password = "H3llôDublin";
+  
+    // ACT
+    const result = isComplexPassword(password);
+  
+    // ASSERT
+    assert.equal(result, true);
+  });
+
 });
 
