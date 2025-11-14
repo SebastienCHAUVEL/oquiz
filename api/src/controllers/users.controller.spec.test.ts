@@ -67,3 +67,29 @@ describe("[GET] /api/users", () => {
     assert.equal(alice.password, undefined); // On s'assure, advitam eternam, que l'API ne renverra plus les mdp des utilisateurs
   });
 });
+
+describe("[GET] /api/users/:id", () => {
+  it("should return the requested user", async () => {
+    // ARRANGE
+    // -> créer un utilisateur en BDD
+    const databaseUser = await prisma.user.create({ data: {
+      firstname: "John", lastname: "Doe", email: "john@oclock.io", password: "1234"
+    } });
+
+
+    // ACT
+    // -> appeler l'utilisateur
+    const httpResponse = await fetch(`${apiBaseUrl}/users/${databaseUser.id}`);
+    const apiUser = await httpResponse.json();
+
+    // ASSERT
+    // -> vérifier les champs, notamment que l'ID correspond bien
+    assert.equal(apiUser.id, databaseUser.id);
+    assert.equal(apiUser.firstname, databaseUser.firstname);
+    assert.equal(apiUser.lastname, databaseUser.lastname);
+    assert.equal(apiUser.email, databaseUser.email);
+    assert.equal(apiUser.created_at, databaseUser.created_at.toISOString());
+    assert.equal(apiUser.updated_at, databaseUser.updated_at.toISOString());
+    assert.equal(apiUser.password, undefined);
+  });
+});

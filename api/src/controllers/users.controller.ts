@@ -12,7 +12,10 @@ export async function getOneUser(req: Request, res: Response) {
   const userId = Number.parseInt(req.params.id);
 
   // Récupérer le user correspondant à l'ID
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    omit: { password: true }
+  });
 
   // Si aucun user n'est trouvé, il faut renvoyer une 404
   if (! user) {
