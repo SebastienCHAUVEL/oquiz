@@ -8,5 +8,12 @@ await prisma.user.createMany({ data: [
   { firstname: "Carol", lastname: "Oclock", email: "caroline@oclock.io", password: "password" }
 ]});
 
+// Ajouter quelques levels dans la BDD
+await prisma.level.createMany({ data: [
+  { name: "Facile" },
+  { name: "Moyen" },
+  { name: "Difficile" },
+]});
+
 // Déconnecter le client Prisma
 await prisma.$disconnect();
