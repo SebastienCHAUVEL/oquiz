@@ -1,6 +1,10 @@
 import { execSync } from "node:child_process";
 import { after, afterEach, before, beforeEach } from "node:test";
 import { prisma } from "../../src/models/index.ts";
+import { app } from "../../src/app.ts";
+import type { Server } from "node:http";
+
+let server: Server;
 
 // S'exécute 1 fois AVANT TOUS les tests
 before(() => {
@@ -27,6 +31,9 @@ before(() => {
   // plutot que d'appeler la BDD DE DEV (oquiz) ?
   // ==> .env.test (chargé grâce à --env-file=./test/config/.env.test)
   execSync(`npx prisma migrate deploy`);
+
+  // Lancer un serveur de test
+  server = app.listen(process.env.PORT); // 7357
 });
 
 // S'execute AVANT CHAQUE TEST
@@ -35,17 +42,17 @@ beforeEach(async () => {
   await truncateTables();
 });
 
-// S'execute APRES CHAQUE TEST
-afterEach(() => {
-  console.log("AFTER EACH\n");
-});
-
 // S'exécute 1 fois APRES TOUS les tests
-after(() => {
+after(async () => {
+  // Eteindre le client prisma
+  await prisma.$disconnect();
+
   // Supprimer le conteneur Postgres
   execSync(`docker rm -f oquiztest`);
-});
 
+  // Eteindre le serveur
+  server.close();
+});
 
 async function truncateTables() {
   // https://stackoverflow.com/questions/3327312/how-can-i-drop-all-the-tables-in-a-postgresql-database
