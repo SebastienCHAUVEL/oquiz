@@ -34,3 +34,8 @@ export function isComplexPassword(password: string): boolean {
 
   return true;
 }
+
+// export function isComplexPassword(password: string): boolean {
+//   const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/;
+//   return regex.test(password);
+// }

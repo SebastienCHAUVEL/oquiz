@@ -61,7 +61,6 @@ describe("isComplexPassword", () => {
     assert.equal(result, false);
   });
 
-
   it("should return true when the password is complex", async () => {
     // ARRANGE
     const password = "H3lloDublin!";
@@ -73,7 +72,6 @@ describe("isComplexPassword", () => {
     assert.ok(result);
   });
 
-
   it("should accept 'lettre à accent' as special characters", () => {
     // ARRANGE
     const password = "H3llôDublin";
@@ -84,6 +82,5 @@ describe("isComplexPassword", () => {
     // ASSERT
     assert.equal(result, true);
   });
-
 });
 

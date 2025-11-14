@@ -23,7 +23,8 @@
     "db:reset": "npm run db:migrate:reset && npm run db:seed",
     "db:studio": "prisma studio",
     "======= Pour les tests ========": "========================",
-    "test:unit": "node --test ./src/**/*.unit.test.ts"
+    "test:unit": "node --test ./src/**/*.unit.test.ts",
+    "test:unit:watch": "node --test --watch ./src/**/*.unit.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
