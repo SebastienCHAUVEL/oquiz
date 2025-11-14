@@ -15,7 +15,7 @@ describe("[GET] /levels", () => {
     
     // ACT
     // --> faire l'appel de la route
-    const httpResponse = await fetch(`${apiBaseUrl}/levels`);
+    const httpResponse = await fetch(`${apiBaseUrl}/levels`); // CALL HTTP
     const body = await httpResponse.json();
     
     // ASSERT
