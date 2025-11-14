@@ -75,3 +75,38 @@ npm run dev --prefix api
 # Démarrer le serveur Svelte (Vite)
 npm run dev --prefix client
 ```
+
+
+
+## Environnement de production
+
+### Premier déploiement
+
+Pré-requis : 
+- Se connecter à la machine de production (en SSH)
+- Installer Docker
+- Cloner le dépôt et se déplacer dedans
+
+```bash
+# Créer un fichier pour les variables d'environnement
+cp .env.docker.example .env.docker
+
+# Ajuster les variables avec nano
+nano .env.docker
+
+# Lancer les services
+docker compose -f docker-compose.yml -p oquiz --env-file=.env.docker up -d
+```
+
+### Déploiement futur
+
+```bash
+# Pull les derniers changement
+git pull
+
+# Eteint les conteneurs
+docker compose -p oquiz down
+
+# Relancer les services (en re-buildant les images au besoin)
+docker compose -f docker-compose.yml -p oquiz --env-file=.env.docker up -d --build
+```
