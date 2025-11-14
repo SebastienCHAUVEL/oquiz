@@ -6,4 +6,5 @@ export const router = Router();
 
 router.get("/health", healthCheck);
 
+// Brancher les différents routeurs
 router.use(usersRouter);
