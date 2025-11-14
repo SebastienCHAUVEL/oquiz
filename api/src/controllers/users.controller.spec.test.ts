@@ -92,4 +92,18 @@ describe("[GET] /api/users/:id", () => {
     assert.equal(apiUser.updated_at, databaseUser.updated_at.toISOString());
     assert.equal(apiUser.password, undefined);
   });
+
+  it("should return a 404 status when the requested user does not exist", async () => {
+    // ARRANGE
+    const userId = 42; // User qui n'existe pas !
+
+    // ACT
+    const httpResponse = await fetch(`${apiBaseUrl}/users/${userId}`);
+    const body = await httpResponse.json();
+
+    // ASSERT
+    assert.equal(httpResponse.status, 404);
+    assert.equal(body.error, "User not found");
+    
+  });
 });
