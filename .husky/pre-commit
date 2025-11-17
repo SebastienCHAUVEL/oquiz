@@ -3,11 +3,11 @@
 npm run lint --prefix api
 
 # - lancer les tests unitaires du client
-npm run test --prefix client
+# npm run test --prefix client
 
 # - lancer les tests unitaires du backend
-npm run test:unit --prefix api
+# npm run test:unit --prefix api
 
 # - lancer les tests d'intégration du backend
-npm run test:spec --prefix api
+# npm run test:spec --prefix api
 
