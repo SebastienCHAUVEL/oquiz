@@ -20,7 +20,7 @@ jobs:
     steps: # Les étapes/actions du runner
       # Récupérer le code du dépôt dans le runner
       - name: Check-out code (~= clone)
-        run: actions/checkout@v5
+        uses: actions/checkout@v5 # 'uses' = une action prédéfinie
 
       # Installer Node.js
       - name: Install Node.js 24
@@ -30,7 +30,7 @@ jobs:
 
       # Installer les dépendances
       - name: Install dependencies
-        run: npm install --prefix api
+        run: npm install --prefix api # 'run' = une commande manuelle
 
       # Run unit tests
       - name: Run unit tests
