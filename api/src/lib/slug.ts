@@ -2,7 +2,7 @@
 // "Play Station 5 500Go Light à petit prix" --> "play-station-5-500go-light-à-petit-prix"
 
 export function buildSlug(sentence: string): string {
-  return "";
+  return sentence.toLowerCase().split(" ").join("-");
 }
 
 // Exercice TEST UNITAIRES : 

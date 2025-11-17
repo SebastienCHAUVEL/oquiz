@@ -12,12 +12,12 @@ describe("[GET] /levels", () => {
       { name: "Niveau 1"},
       { name: "Niveau 2"}
     ] });
-    
+      
     // ACT
     // --> faire l'appel de la route
     const httpResponse = await fetch(`${apiBaseUrl}/levels`); // CALL HTTP
     const body = await httpResponse.json();
-    
+      
     // ASSERT
     // --> Vérifier que la réponse contient 2 niveaux
     assert.deepStrictEqual(body, [

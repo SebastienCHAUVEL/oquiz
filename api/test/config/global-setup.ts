@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { after, afterEach, before, beforeEach } from "node:test";
+import { after, before, beforeEach } from "node:test";
 import { prisma } from "../../src/models/index.ts";
 import { app } from "../../src/app.ts";
 import type { Server } from "node:http";
