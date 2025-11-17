@@ -32,11 +32,19 @@ jobs:
       - name: Install dependencies
         run: npm install --prefix api # 'run' = une commande manuelle
 
-      # Run unit tests
+      # Générer le client Prisma
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
+      # Lancer les tests unitaires
       - name: Run unit tests
         run: npm run test:unit --prefix api
 
-      # Run spec tests
+      # Lancer les tests d'intégration
       # Pas besoin d'installer Docker car c'est dans base dans les runners
       - name: Run spec tests
         run: npm run test:spec --prefix api
+
+      # Build le dossier 'dist' (pour vérifier que la compilation TS fonctionne)
+      - name: Build dist folder
+        run: npm run build --prefix api
