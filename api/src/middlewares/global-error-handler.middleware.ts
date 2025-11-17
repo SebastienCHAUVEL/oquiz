@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import z from "zod";
+import { HttpError } from "../lib/errors.ts";
 
 // Un middleware d'erreur dans express prend 4 paramètres
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -12,6 +13,12 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
     // Alors, on renvoie une 422
     res.status(422).json({ error: z.prettifyError(error) });
     return; // On arrête la fonction
+  }
+
+  // Si l'erreur est une HttpError, on renvoie son status et le message
+  if (error instanceof HttpError) {
+    res.status(error.statusCode).json({ error: error.message });
+    return;
   }
 
   // Répondre au client par une 500
