@@ -1,8 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
-
-const apiBaseUrl = `http://localhost:${process.env.PORT}/api`;
+import { httpRequester } from "../../test/index.ts";
 
 describe("[GET] /levels", () => {
   it("should return all levels", async () => {
@@ -15,8 +14,7 @@ describe("[GET] /levels", () => {
       
     // ACT
     // --> faire l'appel de la route
-    const httpResponse = await fetch(`${apiBaseUrl}/levels`); // CALL HTTP
-    const body = await httpResponse.json();
+    const { data: body } = await httpRequester("/levels"); // CALL HTTP
       
     // ASSERT
     // --> Vérifier que la réponse contient 2 niveaux
@@ -35,4 +33,58 @@ describe("[GET] /levels", () => {
       }
     ]);
   });
+});
+
+describe("[POST] /levels", () => {
+  it("should save a level in database", async () => {
+    // ARRANGE
+    const body = { name: "Niveau à créer" };
+
+    // ACT
+    await httpRequester.post("/levels", body); // Appel API avec Axios
+
+    // ASSERT
+    const createdLevel = await prisma.level.findFirstOrThrow();
+    assert.equal(createdLevel.name, body.name);
+  });
+
+  it("should return a 201 status with a created level", async () => {
+    // ARRANGE
+    const body = { name: "Niveau à créer" };
+
+    // ACT
+    const { data, status } = await httpRequester.post("/levels", body);
+
+    // ASSERT
+    assert.equal(status, 201);
+    assert.ok(data.id); // Le level créé a bien un ID
+    assert.ok(data.created_at);
+    assert.ok(data.updated_at);
+    assert.equal(data.name, body.name);
+  });
+
+  it("should return a 422 status when the name is not provided", async () => {
+    // ARRANGE
+    const body = { name: "" }; // Pas de nom !
+
+    // ACT
+    const { status } = await httpRequester.post("/levels", body);
+
+    // ASSERT
+    assert.equal(status, 422);
+  });
+
+  it("should return a 409 status when the name is already taken", async () => {
+    // ARRANGE
+    await prisma.level.create({ data: { name: "Déjà pris" } }); // - créer un level en BDD avec un nom fixé
+    const body = { name: "Déjà pris" }; // - créer un body avec le même nom
+
+    // ACT
+    const { status } = await httpRequester.post("/levels", body);
+    
+    // ASSERT
+    assert.equal(status, 409);
+  });
+
+  it.skip("should return a 500 status if an database error occures", async () => {}); // TODO: on verra ça en bonus s'il nous reste du temps en fin de journée
 });
