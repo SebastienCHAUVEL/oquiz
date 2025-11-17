@@ -85,6 +85,16 @@ describe("[POST] /levels", () => {
     // ASSERT
     assert.equal(status, 409);
   });
+});
+
+describe("[PATCH] /levels/:id", () => {
+  it("should update an existing level in database", async () => {});
+
+  it("should return the updated level", async () => {});
+
+  it("should return a 404 when the requested level does not exist", async () => {});
+
+  it("should return a 409 if the target name is already taken", async () => {});
 
   it.skip("should return a 500 status if an database error occures", async () => {}); // TODO: on verra ça en bonus s'il nous reste du temps en fin de journée
 });

@@ -31,6 +31,25 @@ export async function createLevel(req: Request, res: Response) {
   res.status(201).json(createdLevel);
 }
 
+export async function updateLevel(req: Request, res: Response) {
+  // Récupérer l'ID du level à mettre à jour depuis les params
+  // -> Valider dans la foulée
+
+  // Récupérer les données du level à mettre à jour depuis le body
+  // -> Valider via un schéma Zod
+
+  // Récupérer le level dans la BDD
+
+  // Vérifier que le level existe, sinon => 404
+
+  // Vérifier que le nom cible n'est pas déjà pris par un autre level
+
+  // Faire la mise à jour en BDD
+
+  // Renvoyer le niveau mis à jour
+  res.json({});
+}
+
 async function assertLevelNameIsAvailable(levelName: string) {
   const nbOfLevelExisting = await prisma.level.count({ where: { name: levelName } }); // On compte le nombre de niveau avec déjà le même nom
   if (nbOfLevelExisting > 0) {
