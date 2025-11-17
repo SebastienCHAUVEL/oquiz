@@ -10,3 +10,6 @@ GET http://localhost:3000/api/users/1
 
 ### Get all levels
 GET http://localhost:3000/api/levels
+
+### Create one level
+POST http://localhost:3000/api/levels

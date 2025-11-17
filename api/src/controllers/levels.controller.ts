@@ -8,3 +8,7 @@ export async function getAllLevels(req: Request, res: Response) {
   // Les renvoyer
   res.json(levels);
 }
+
+export async function createLevel(req: Request, res: Response) {
+  res.json({});
+}
