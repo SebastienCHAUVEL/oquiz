@@ -15,9 +15,8 @@ export async function createLevel(req: Request, res: Response) {
   const createLevelSchema = z.object({
     name: z.string().min(1)
   });
-  const { data, error } = createLevelSchema.safeParse(req.body);
-  if (error) { return res.status(422).json({ error: z.prettifyError(error) }); }
-  const levelName = data.name;
+
+  const { name: levelName } = createLevelSchema.parse(req.body); // Lève une exception si la validation ne passe pas ==> transferée au global erreur handler
 
   // Vérifier que le niveau n'existe pas déjà avant de le créer
   const nbOfLevelExisting = await prisma.level.count({ where: { name: levelName } }); // On compte le nombre de niveau avec déjà le même nom
