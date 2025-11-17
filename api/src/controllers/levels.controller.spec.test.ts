@@ -48,7 +48,20 @@ describe("[POST] /levels", () => {
     assert.equal(createdLevel.name, body.name);
   });
 
-  it("should return a 201 status with a created level", async () => {});
+  it("should return a 201 status with a created level", async () => {
+    // ARRANGE
+    const body = { name: "Niveau à créer" };
+
+    // ACT
+    const { status, data } = await httpRequester.post("/levels", body);
+
+    // ASSERT
+    assert.equal(status, 201);
+    assert.ok(data.id); // Le level créé a bien un ID
+    assert.ok(data.created_at);
+    assert.ok(data.updated_at);
+    assert.equal(data.name, body.name);
+  });
 
   it("should return a 422 status when the name is not provided", async () => {});
 
