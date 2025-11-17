@@ -1,0 +1,2 @@
+# Lancer les tests unitaire du backend
+npm run test:unit --prefix api 
