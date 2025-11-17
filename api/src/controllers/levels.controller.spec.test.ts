@@ -1,8 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
-
-const apiBaseUrl = `http://localhost:${process.env.PORT}/api`;
+import { httpRequester } from "../../test/index.ts";
 
 describe("[GET] /levels", () => {
   it("should return all levels", async () => {
@@ -15,8 +14,7 @@ describe("[GET] /levels", () => {
       
     // ACT
     // --> faire l'appel de la route
-    const httpResponse = await fetch(`${apiBaseUrl}/levels`); // CALL HTTP
-    const body = await httpResponse.json();
+    const { data: body } = await httpRequester("/levels"); // CALL HTTP
       
     // ASSERT
     // --> Vérifier que la réponse contient 2 niveaux
@@ -43,11 +41,7 @@ describe("[POST] /levels", () => {
     const body = { name: "Niveau à créer" };
 
     // ACT
-    await fetch(`${apiBaseUrl}/levels`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
+    await httpRequester.post("/levels", body); // Appel API avec Axios
 
     // ASSERT
     const createdLevel = await prisma.level.findFirstOrThrow();
