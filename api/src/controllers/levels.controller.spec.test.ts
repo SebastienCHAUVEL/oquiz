@@ -74,8 +74,18 @@ describe("[POST] /levels", () => {
     assert.equal(status, 422);
   });
 
-  it("should return a 409 status when the name is already taken", async () => {});
+  it("should return a 409 status when the name is already taken", async () => {
+    // ARRANGE
+    await prisma.level.create({ data: { name: "Déjà pris" } }); // - créer un level en BDD avec un nom fixé
+    const body = { name: "Déjà pris" }; // - créer un body avec le même nom
 
-  it("should return a 500 status if an database error occures", async () => {});
+    // ACT
+    const { status } = await httpRequester.post("/levels", body);
+    
+    // ASSERT
+    assert.equal(status, 409);
+    
+  });
 
+  it.skip("should return a 500 status if an database error occures", async () => {}); // TODO: on verra ça en bonus s'il nous reste du temps en fin de journée
 });
