@@ -53,7 +53,7 @@ describe("[POST] /levels", () => {
     const body = { name: "Niveau à créer" };
 
     // ACT
-    const { status, data } = await httpRequester.post("/levels", body);
+    const { data, status } = await httpRequester.post("/levels", body);
 
     // ASSERT
     assert.equal(status, 201);
@@ -63,7 +63,16 @@ describe("[POST] /levels", () => {
     assert.equal(data.name, body.name);
   });
 
-  it("should return a 422 status when the name is not provided", async () => {});
+  it("should return a 422 status when the name is not provided", async () => {
+    // ARRANGE
+    const body = { name: "" }; // Pas de nom !
+
+    // ACT
+    const { status } = await httpRequester.post("/levels", body);
+
+    // ASSERT
+    assert.equal(status, 422);
+  });
 
   it("should return a 409 status when the name is already taken", async () => {});
 
