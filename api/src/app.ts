@@ -9,6 +9,9 @@ export const app = express();
 // Autoriser les CORS (Cross-Origin Requests)
 app.use(cors({ origin: config.allowedOrigin }));
 
+// Body parser
+app.use(express.json()); // parse body de type `application/json` // prend le "body de la requête" et ça l'ajoute à "req.body" (dé-serialization)
+
 // Configure app
 app.use("/api", apiRouter);
 

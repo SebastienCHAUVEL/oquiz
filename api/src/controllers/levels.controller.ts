@@ -9,6 +9,11 @@ export async function getAllLevels(req: Request, res: Response) {
   res.json(levels);
 }
 
+
 export async function createLevel(req: Request, res: Response) {
-  res.json({});
+  const name = req.body.name;
+
+  const createdLevel = await prisma.level.create({ data: { name: name } });
+
+  res.json(createdLevel);
 }
