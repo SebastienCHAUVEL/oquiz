@@ -1,0 +1,42 @@
+# Nom du Workflow
+name: Run API tests
+
+# Déclencheurs
+on:
+  pull_request: # lorsqu'il y a une PR...
+    branches: # vers les branches...
+      - main
+      - master
+  push: # ou lors d'un Push...
+    branches: # sur l'une de ces branches
+      - main
+      - master
+
+# Nos runners
+jobs:
+  run_api_test: # Nom du runner
+    runs-on: ubuntu-latest # choix du runner (sorte de "conteneur" / VM)
+
+    steps: # Les étapes/actions du runner
+      # Récupérer le code du dépôt dans le runner
+      - name: Check-out code (~= clone)
+        run: actions/checkout@v5
+
+      # Installer Node.js
+      - name: Install Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      # Installer les dépendances
+      - name: Install dependencies
+        run: npm install --prefix api
+
+      # Run unit tests
+      - name: Run unit tests
+        run: npm run test:unit --prefix api
+
+      # Run spec tests
+      # Pas besoin d'installer Docker car c'est dans base dans les runners
+      - name: Run spec tests
+        run: npm run test:spec --prefix api
