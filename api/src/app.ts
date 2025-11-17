@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { config } from "../config.ts";
 import { router as apiRouter } from "./routers/index.router.ts";
+import { globalErrorHandler } from "./middlewares/global-error-handler.middleware.ts";
 
 // Create Express app
 export const app = express();
@@ -14,6 +15,11 @@ app.use(express.json()); // parse body de type `application/json` // prend le "b
 
 // Configure app
 app.use("/api", apiRouter);
+
+// Global error handler
+// (Middleware d'erreur => c'est le dernier)
+// Cette fonction va s'appeler toute seule lorsqu'une erreur est levé dans un controlleur
+app.use(globalErrorHandler);
 
 // On sépare l'index afin :
 // - définir l'app (app.ts)

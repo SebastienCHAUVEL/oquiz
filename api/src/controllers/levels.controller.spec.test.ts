@@ -84,7 +84,6 @@ describe("[POST] /levels", () => {
     
     // ASSERT
     assert.equal(status, 409);
-    
   });
 
   it.skip("should return a 500 status if an database error occures", async () => {}); // TODO: on verra ça en bonus s'il nous reste du temps en fin de journée
