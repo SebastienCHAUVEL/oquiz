@@ -36,3 +36,30 @@ describe("[GET] /levels", () => {
     ]);
   });
 });
+
+describe("[POST] /levels", () => {
+  it("should save a level in database", async () => {
+    // ARRANGE
+    const body = { name: "Niveau à créer" };
+
+    // ACT
+    await fetch(`${apiBaseUrl}/levels`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+
+    // ASSERT
+    const createdLevel = await prisma.level.findFirstOrThrow();
+    assert.equal(createdLevel.name, body.name);
+  });
+
+  it("should return a 201 status with a created level", async () => {});
+
+  it("should return a 422 status when the name is not provided", async () => {});
+
+  it("should return a 409 status when the name is already taken", async () => {});
+
+  it("should return a 500 status if an database error occures", async () => {});
+
+});
