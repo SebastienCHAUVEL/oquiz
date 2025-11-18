@@ -112,7 +112,33 @@ describe("[POST] /auth/login", () => {
     assert.ok(payload.exp);
   });
 
-  it("should return 401 when the user does not exist", async () => {});
+  it("should return 401 when the user does not exist", async () => {
+    // ARRANGE
+    const body = { email: "unexisting@user.io", password: "toto01" };
 
-  it("should return 401 when the password does not match", async () => {});
+    // ACT
+    const { status, data } = await httpRequester.post("/auth/login", body);
+
+    // ARRANGE
+    assert.equal(status, 401);
+    assert.equal(data.error, "Wrong credentials email/password");
+  });
+
+  it("should return 401 when the password does not match", async () => {
+    // ARRANGE
+    await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@doe.io",
+      password: await argon2.hash("Helloworld")
+    } });
+    const body = { email: "john@doe.io", password: "Mauvais mot de passe" };
+
+    // ACT
+    const { status, data } = await httpRequester.post("/auth/login", body);
+
+    // ARRANGE
+    assert.equal(status, 401);
+    assert.equal(data.error, "Wrong credentials email/password");
+  });
 });
