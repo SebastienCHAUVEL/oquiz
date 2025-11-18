@@ -91,7 +91,7 @@ export async function loginUser(req: Request, res: Response) {
   const paydload = {
     userId: user.id
   };
-  const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" });
+  const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" }); // JWT secret = sorte de "tampon" pour notre passport JWT qui atteste de sa non-falsification
 
   // (Bonus) Le renvoyer dans les cookies
   res.cookie("accessToken", accessToken, {
