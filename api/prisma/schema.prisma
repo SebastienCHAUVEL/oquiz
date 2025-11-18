@@ -50,8 +50,8 @@ model RefreshToken {
   //                          ^ clé étrangère         ^ clé primaire
   user_id Int
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+  issued_at  DateTime @default(now())
+  expires_at DateTime
 
   @@map("refresh_token")
 }
