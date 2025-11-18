@@ -35,5 +35,5 @@ Content-Type: application/json
   "firstname": "John",
   "lastname": "Doe",
   "email": "john@oclock.io",
-  "password": "12345"
+  "password": "Toto42!!"
 }
