@@ -19,10 +19,21 @@ Content-Type: application/json
   "name": "Facile"
 }
 
-### Update on level
+### Update level
 PATCH http://localhost:3000/api/levels/2
 Content-Type: application/json
 
 {
   "name": "Bof"
+}
+
+### Register user
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "John",
+  "lastname": "Doe",
+  "email": "john@oclock.io",
+  "password": "12345"
 }
