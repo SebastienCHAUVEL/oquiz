@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import { httpRequester } from "../../test/index.ts";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
+import argon2 from "argon2";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 
 describe("[POST] /auth/register", () => {
   it("should register the user in database (with its hashed password)", async () => {
@@ -84,7 +86,31 @@ describe("[POST] /auth/register", () => {
 });
 
 describe("[POST] /auth/login", () => {
-  it("should return a JWT containing the userId", async () => {});
+  it("should return a JWT containing the userId", async () => {
+    // ARRANGE
+    // - 1 utilisateur avec un mdp haché en BDD
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@doe.io",
+      password: await argon2.hash("Helloworld")
+    } });
+    // - 1 body pour faire l'appel
+    const body = { email: "john@doe.io", password: "Helloworld" };
+
+    // ACT
+    // - POST /auth/login
+    const { data } = await httpRequester.post("/auth/login", body);
+
+    // ASSERT
+    // - regarder le JWT renvoyé, le décoder pour vérifier ce que contient le payload
+    assert.ok(data.accessToken);
+    assert.match(data.accessToken, /[a-zA-Z0-9]+\.[a-zA-Z0-9]+\.[a-zA-Z0-9]+/);
+    const payload = jwt.decode(data.accessToken) as JwtPayload; // On cast le type vers un JwtPayload (une forme d'objet)
+    assert.equal(payload.userId, user.id);
+    assert.ok(payload.iat);
+    assert.ok(payload.exp);
+  });
 
   it("should return 401 when the user does not exist", async () => {});
 
