@@ -112,6 +112,27 @@ describe("[POST] /auth/login", () => {
     assert.ok(payload.exp);
   });
 
+  it("should return a refresh token", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@doe.io",
+      password: await argon2.hash("Helloworld")
+    } });
+    const body = { email: "john@doe.io", password: "Helloworld" };
+
+    // ACT
+    const { data } = await httpRequester.post("/auth/login", body);
+
+    // ASSERT
+    assert.ok(data.refreshToken);
+    // Vérifier aussi que le token est bien dans la BDD avec le userId dessus !
+    const refreshToken = await prisma.refreshToken.findFirstOrThrow();
+    assert.equal(refreshToken.token, data.refreshToken);
+    assert.equal(refreshToken.user_id, user.id);
+  });
+
   it("should return 401 when the user does not exist", async () => {
     // ARRANGE
     const body = { email: "unexisting@user.io", password: "toto01" };
