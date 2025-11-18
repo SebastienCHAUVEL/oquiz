@@ -6,7 +6,7 @@ database BDD
 
 == Création de compte ==
 User -> SPA : Formulaire d'inscription
-SPA -> API : POST /auth/register (email, mdp)
+SPA -> API : POST /auth/register (firstname, email, mdp)
 API -> API : Hacher le mot de passe
 API -> BDD : INSERT nouvel utilisateur
 BDD --> API : OK
@@ -25,7 +25,7 @@ SPA --> User : L'utilisateur est connecté
 
 == Récupération des infos ==
 User -> SPA : Rechargement
-SPA -> API : GET /auth/me (+ JWT)
+SPA -> API : GET /auth/me (+ header AUthorization JWT)
 API -> API : Vérifier le JWT (signature, expiration)
 API -> API : Decoder le JWT (userId, role)
 API -> BDD : SELECT utilisateur via userId
