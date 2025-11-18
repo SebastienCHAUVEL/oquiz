@@ -82,3 +82,11 @@ describe("[POST] /auth/register", () => {
     assert.equal(status, 422);
   });
 });
+
+describe("[POST] /auth/login", () => {
+  it("should return a JWT containing the userId", async () => {});
+
+  it("should return 401 when the user does not exist", async () => {});
+
+  it("should return 401 when the password does not match", async () => {});
+});

@@ -68,4 +68,4 @@ Les JWT (JSON Web Tokens) sont conçus pour transporter des revendications (info
 - **Informations personnelles identifiables (PII)** : Adresse e-mail, adresse postale, numéro de téléphone, etc., sauf si c'est absolument nécessaire.
 - **Secrets** : Clés privées, jetons ou autres identifiants sensibles d'application.
 
-Remarque : les JWT ne sont pas chiffrés par défaut (seulement encodés et signés). Toute donnée dans la charge utile peut être décodée par quiconque a accès au jeton.
+Remarque : les JWT sont facilement déchiffrable sans clé de déchiffrement. Toute donnée dans la charge utile peut être déchiffrer par quiconque a accès au jeton.

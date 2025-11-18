@@ -55,5 +55,28 @@ export async function registerUser(req: Request, res: Response) {
 }
 
 export async function loginUser(req: Request, res: Response) {
+  // Récupérer l'email et le mot de passe depuis le body
+
+  // Récupérer l'utilisateur en BDD
+
+  // Si pas d'utilisateur => 401
+
+  // Compare les mots de passe (celui fourni dans le body avec celui haché de la BDD).
+
+  // Si pas de match => 401
+
+  // Génère un JWT
+  // - Payload : 
+  //   - userId
+  //   - role (quand on l'aura)
+  // Signer : 
+  //   - JWT_SECRET dans le .env (-> config.ts)
+  // Durée de vie : 
+  //   - 1h dans l'.env (-> config.ts)
+
+  // (Bonus) Le renvoyer dans les cookies
+ 
+  // Le renvoyer dans le BODY
   res.json({});
 }
+
