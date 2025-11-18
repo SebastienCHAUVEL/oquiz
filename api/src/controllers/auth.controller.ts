@@ -1,8 +1,10 @@
 import type { Request, Response } from "express";
 import argon2 from "argon2";
+import jwt from "jsonwebtoken";
 import z from "zod";
 import { prisma } from "../models/index.ts";
 import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
+import { config } from "../../config.ts";
 
 export async function registerUser(req: Request, res: Response) {
   // Validation des données
@@ -86,10 +88,18 @@ export async function loginUser(req: Request, res: Response) {
   //   - JWT_SECRET dans le .env (-> config.ts)
   // Durée de vie : 
   //   - 1h dans l'.env (-> config.ts)
+  const paydload = {
+    userId: user.id
+  };
+  const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" });
 
   // (Bonus) Le renvoyer dans les cookies
+  res.cookie("accessToken", accessToken, {
+    maxAge: 1 * 60 * 60 * 1000, // 1h en MS
+    httpOnly: true // en HTTPOnly, les cookies ne sont pas lisible par le code frontend (console.log(document.cookies) -> rien !)) => sécurité !
+  });
  
   // Le renvoyer dans le BODY
-  res.json({});
+  res.json({ accessToken });
 }
 
