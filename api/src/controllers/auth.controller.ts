@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import crypto from "node:crypto";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import z from "zod";
@@ -93,13 +94,28 @@ export async function loginUser(req: Request, res: Response) {
   };
   const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" }); // JWT secret = sorte de "tampon" pour notre passport JWT qui atteste de sa non-falsification
 
+  // Générer un refresh token (token opaque, ie. token sans information) de 7jours
+  const refreshToken = crypto.randomBytes(64).toString("base64"); // chaine de caractère de 64 caractères aléatoire
+
+  // Insérer le refresh token en BDD
+  await prisma.refreshToken.create({ data: {
+    token: refreshToken,
+    user_id: user.id,
+    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    //                   ^ nb de MS mtn  +   7 jours en MS
+  } });
+
   // (Bonus) Le renvoyer dans les cookies
   res.cookie("accessToken", accessToken, {
     maxAge: 1 * 60 * 60 * 1000, // 1h en MS
     httpOnly: true // en HTTPOnly, les cookies ne sont pas lisible par le code frontend (console.log(document.cookies) -> rien !)) => sécurité !
   });
+  res.cookie("refreshToken", refreshToken, {
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 jours en MS
+    httpOnly: true,
+    path: "/api/auth/refresh" // Pour préciser que le client ne doit envoyer le cookie que s'il fait une requête vers la route /api/auth/refresh (et pas sur les autres routes !)
+  });
  
   // Le renvoyer dans le BODY
-  res.json({ accessToken });
+  res.json({ accessToken, refreshToken });
 }
-
