@@ -53,3 +53,7 @@ export async function registerUser(req: Request, res: Response) {
   // Attention : avec Omit, il faut penser à faire un test pour vérifier qu'aucun autre champs n'est renvoyé, sous peine de prendre le risque futur de renvoyer un nouveau champ confidentiel par erreur
   res.status(201).json(createdUser);
 }
+
+export async function loginUser(req: Request, res: Response) {
+  res.json({});
+}

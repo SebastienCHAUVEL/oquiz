@@ -37,3 +37,13 @@ Content-Type: application/json
   "email": "john@oclock.io",
   "password": "Toto42!!"
 }
+
+
+### Login user
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@oclock.io",
+  "password": "Toto42!!"
+}
