@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.ts";
-import { ConflictError } from "../lib/errors.ts";
+import { ConflictError, NotFoundError } from "../lib/errors.ts";
 
 
 export async function getAllLevels(req: Request, res: Response) {
@@ -34,20 +34,34 @@ export async function createLevel(req: Request, res: Response) {
 export async function updateLevel(req: Request, res: Response) {
   // Récupérer l'ID du level à mettre à jour depuis les params
   // -> Valider dans la foulée
+  const levelId = z.coerce.number().min(1).parse(req.params.id); // Si parsing fail => Global error handler => 422
 
   // Récupérer les données du level à mettre à jour depuis le body
   // -> Valider via un schéma Zod
+  const updateLevelSchema = z.object({
+    name: z.string().min(1)
+  });
+  const { name: levelName } = updateLevelSchema.parse(req.body);
 
   // Récupérer le level dans la BDD
+  const level = await prisma.level.findUnique({ where: { id: levelId } });
 
   // Vérifier que le level existe, sinon => 404
+  if (! level) {
+    throw new NotFoundError("Level not found"); // Global error handler => 404
+  }
 
   // Vérifier que le nom cible n'est pas déjà pris par un autre level
+  await assertLevelNameIsAvailable(levelName);
 
   // Faire la mise à jour en BDD
+  const updatedLevel = await prisma.level.update({
+    where: { id: levelId },
+    data: { name: levelName }
+  });
 
   // Renvoyer le niveau mis à jour
-  res.json({});
+  res.json(updatedLevel);
 }
 
 async function assertLevelNameIsAvailable(levelName: string) {

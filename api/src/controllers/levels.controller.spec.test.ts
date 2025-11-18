@@ -88,13 +88,87 @@ describe("[POST] /levels", () => {
 });
 
 describe("[PATCH] /levels/:id", () => {
-  it("should update an existing level in database", async () => {});
+  it("should update an existing level in database", async () => {
+    // ARRANGE
+    // - Il nous faut déjà un niveau dans la BDD
+    const levelToUpdate = await prisma.level.create({ data: { name: "A mettre à jour" } });
+    // - Il nous faut un body pour faire l'appel API
+    const body = { name: "Nouveau nom du level" };
 
-  it("should return the updated level", async () => {});
+    // ACT
+    // - Appel API
+    await httpRequester.patch(`/levels/${levelToUpdate.id}`, body);
 
-  it("should return a 404 when the requested level does not exist", async () => {});
+    // ASSERT
+    // - Regarder dans la BDD si le niveau a été mis à jour
+    const updatedLevel = await prisma.level.findUniqueOrThrow({ where: { id: levelToUpdate.id } });
+    assert.equal(updatedLevel.id, levelToUpdate.id);
+    assert.equal(updatedLevel.name, body.name);
+    assert.notEqual(updatedLevel.updated_at, updatedLevel.created_at); // La date d'update a été mise à jour également
+  });
 
-  it("should return a 409 if the target name is already taken", async () => {});
+  it("should return the updated level", async () => {
+    // ARRANGE
+    const levelToUpdate = await prisma.level.create({ data: { name: "A mettre à jour" } });
+    const body = { name: "Nouveau nom du level" };
 
-  it.skip("should return a 500 status if an database error occures", async () => {}); // TODO: on verra ça en bonus s'il nous reste du temps en fin de journée
+    // ACT
+    const { status, data } = await httpRequester.patch(`/levels/${levelToUpdate.id}`, body);
+
+    // ASSERT
+    assert.equal(status, 200);
+    assert.ok(data.id);
+    assert.ok(data.created_at);
+    assert.ok(data.updated_at);
+    assert.equal(data.name, body.name);
+  });
+
+  it("should return a 404 when the requested level does not exist", async () => {
+    // ARRANGE
+    const unexistingLevelId = 42;
+    const body = { name: "Nouveau nom" };
+
+    // ACT
+    const { status } = await httpRequester.patch(`/levels/${unexistingLevelId}`, body);
+
+    // ASSERT
+    assert.equal(status, 404);
+  });
+
+  it("should return a 409 if the target name is already taken", async () => {
+    // ARRANGE
+    const levelToUpdate = await prisma.level.create({ data: { name: "A mettre à jour" } });
+    await prisma.level.create({ data: { name: "Déjà pris" } });
+    const body = { name: "Déjà pris" };
+
+    // ACT
+    const { status } = await httpRequester.patch(`/levels/${levelToUpdate.id}`, body);
+    
+    // ASSERT
+    assert.equal(status, 409);
+  });
+
+  // Stock le comportement initial de la fonction (pour pouvoir le remettre après)
+  const prismaLevelUpdate = prisma.level.update;
+
+  it("should return a 500 status if an database error occures", async () => {
+    // ARRANGE
+    // - modifier le comportement de la fonction prisma.level.update() pour qu'elle lève une erreur
+    prisma.level.update = () => { throw new Error("Une erreur sauvage de base de données est apparue !"); };
+
+    const levelToUpdate = await prisma.level.create({ data: { name: "A mettre à jour" } });
+    const body = { name: "Nouveau nom du level" };
+
+    // ACT
+    const { status, data } = await httpRequester.patch(`/levels/${levelToUpdate.id}`, body);
+
+    // ASSERT
+    // - cette erreur renvoie bien une 500
+    assert.equal(status, 500);
+    assert.equal(data.error, "Unexpected server error");
+
+    // CLEAN UP
+    // - remettre le comportement initial de la fonction
+    prisma.level.update = prismaLevelUpdate;
+  });
 });
