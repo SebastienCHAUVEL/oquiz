@@ -31,6 +31,7 @@ services:
     environment: # Environnement au runtime -> au moment de lancer le conteneur
       - ALLOWED_ORIGIN=${ALLOWED_ORIGIN}
       - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB} # On note le @database (on pointe vers le service database, qui embarque un serveur postgres qui, dans le conteneur, tourne sur le port 5432)
+      - JWT_SECRET=${JWT_SECRET}
     ports:
       - ${API_PORT}:3000
     networks:

@@ -1,8 +1,10 @@
 import type { Request, Response } from "express";
 import argon2 from "argon2";
+import jwt from "jsonwebtoken";
 import z from "zod";
 import { prisma } from "../models/index.ts";
-import { ConflictError } from "../lib/errors.ts";
+import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
+import { config } from "../../config.ts";
 
 export async function registerUser(req: Request, res: Response) {
   // Validation des données
@@ -53,3 +55,51 @@ export async function registerUser(req: Request, res: Response) {
   // Attention : avec Omit, il faut penser à faire un test pour vérifier qu'aucun autre champs n'est renvoyé, sous peine de prendre le risque futur de renvoyer un nouveau champ confidentiel par erreur
   res.status(201).json(createdUser);
 }
+
+export async function loginUser(req: Request, res: Response) {
+  // Récupérer l'email et le mot de passe depuis le body
+  const loginUserBodySchema = z.object({
+    email: z.string(),
+    password: z.string()
+  });
+  const { email, password } = loginUserBodySchema.parse(req.body);
+
+  // Récupérer l'utilisateur en BDD
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  // Si pas d'utilisateur => 401
+  if (!user) {
+    throw new UnauthorizedError("Wrong credentials email/password"); // => plus sécurisé, impossible de savoir si l'utilisateur existe ou non, ou si c'est le mot de passe qui n'est pas bon.
+  }
+
+  // Compare les mots de passe (celui fourni dans le body avec celui haché de la BDD).
+  const isMatching = await argon2.verify(user.password, password); // Cette fonction va re-haché le "mot de passe en clair" à l'aide du sel stocké sur le "mot de passe haché" et comparer les deux hash !
+  
+  // Si pas de match => 401
+  if(!isMatching) {
+    throw new UnauthorizedError("Wrong credentials email/password");
+  }
+
+  // Génère un JWT
+  // - Payload : 
+  //   - userId
+  //   - role (quand on l'aura)
+  // Signer : 
+  //   - JWT_SECRET dans le .env (-> config.ts)
+  // Durée de vie : 
+  //   - 1h dans l'.env (-> config.ts)
+  const paydload = {
+    userId: user.id
+  };
+  const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" });
+
+  // (Bonus) Le renvoyer dans les cookies
+  res.cookie("accessToken", accessToken, {
+    maxAge: 1 * 60 * 60 * 1000, // 1h en MS
+    httpOnly: true // en HTTPOnly, les cookies ne sont pas lisible par le code frontend (console.log(document.cookies) -> rien !)) => sécurité !
+  });
+ 
+  // Le renvoyer dans le BODY
+  res.json({ accessToken });
+}
+
