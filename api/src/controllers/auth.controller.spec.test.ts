@@ -1,13 +1,84 @@
 import { describe, it } from "node:test";
+import { httpRequester } from "../../test/index.ts";
+import { prisma } from "../models/index.ts";
+import assert from "node:assert";
 
 describe("[POST] /auth/register", () => {
-  it("should register the user in database", async () => {});
+  it("should register the user in database (with its hashed password)", async () => {
+    // ARRANGE
+    const body = {
+      firstname: "Johnny",
+      lastname: "Oclock",
+      email: "johnny@oclock.io",
+      password: "P4$$Word!"
+    };
 
-  it("should return the user (without its password)", async () => {});
+    // ACT
+    await httpRequester.post("/auth/register", body);
+
+    // ASSERT
+    const user = await prisma.user.findFirstOrThrow(); // On devrait retrouver l'utilisateur comme ça puisque c'est le seul
+    assert.ok(user.id);
+    assert.ok(user.created_at);
+    assert.ok(user.updated_at);
+    assert.equal(user.firstname, body.firstname);
+    assert.equal(user.lastname, body.lastname);
+    assert.equal(user.email, body.email);
+    assert.match(user.password, /argon2/); // Les slashes délimitent une RegEx
+  });
+
+  it("should return the user (without its password)", async () => {
+    // ARRANGE
+    const body = {
+      firstname: "Johnny",
+      lastname: "Oclock",
+      email: "johnny@oclock.io",
+      password: "P4$$Word!"
+    };
+
+    // ACT
+    const { status, data } = await httpRequester.post("/auth/register", body);
+
+    // ASSERT
+    assert.equal(status, 201);
+    assert.ok(data.id);
+    assert.ok(data.created_at);
+    assert.ok(data.updated_at);
+    assert.equal(data.firstname, body.firstname);
+    assert.equal(data.lastname, body.lastname);
+    assert.equal(data.password, undefined);
+  });
   
-  it("should return a 409 if the email is already taken", async () => {});
+  it("should return a 409 if the email is already taken", async () => {
+    // ARRANGE
+    const body = {
+      firstname: "Johnny",
+      lastname: "Oclock",
+      email: "johnny@oclock.io",
+      password: "P4$$Word!"
+    };
+    await prisma.user.create({ data: body }); // On pré-inscrit l'utilisateur pour l'empêcher de se ré-inscrire
 
-  it("should hash the password in database", async () => {});
+    // ACT
+    const { status } = await httpRequester.post("/auth/register", body);
 
-  it("should return a 422 when the provided password is too short", async () => {});
+    // ASSERT
+    assert.equal(status, 409);
+  });
+
+  it("should return a 422 when the provided password is too short", async () => {
+    // ARRANGE
+    const body = {
+      firstname: "Johnny",
+      lastname: "Oclock",
+      email: "johnny@oclock.io",
+      password: "T0to!" // 5 caractères
+    };
+
+    // ACT
+    const { status } = await httpRequester.post("/auth/register", body);
+
+    // ASSERT
+    assert.equal(status, 422);
+  });
 });

@@ -51,5 +51,5 @@ export async function registerUser(req: Request, res: Response) {
   // Réponse au client : 
   // - id / firstname / lastname / email / created_at / updated_at  (PAS LE PASSWORD HACHÉ)
   // Attention : avec Omit, il faut penser à faire un test pour vérifier qu'aucun autre champs n'est renvoyé, sous peine de prendre le risque futur de renvoyer un nouveau champ confidentiel par erreur
-  res.json(createdUser);
+  res.status(201).json(createdUser);
 }
