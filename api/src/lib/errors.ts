@@ -8,9 +8,9 @@ export class HttpError extends Error {
   }
 }
 
-export class ConflictError extends HttpError {
+export class UnauthorizedError extends HttpError {
   constructor(message: string) {
-    super(message, 409);
+    super(message, 401);
   }
 }
 
@@ -19,3 +19,10 @@ export class NotFoundError extends HttpError {
     super(message, 404);
   }
 }
+
+export class ConflictError extends HttpError {
+  constructor(message: string) {
+    super(message, 409);
+  }
+}
+

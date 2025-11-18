@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import argon2 from "argon2";
 import z from "zod";
 import { prisma } from "../models/index.ts";
-import { ConflictError } from "../lib/errors.ts";
+import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
 
 export async function registerUser(req: Request, res: Response) {
   // Validation des données
@@ -56,14 +56,27 @@ export async function registerUser(req: Request, res: Response) {
 
 export async function loginUser(req: Request, res: Response) {
   // Récupérer l'email et le mot de passe depuis le body
+  const loginUserBodySchema = z.object({
+    email: z.string(),
+    password: z.string()
+  });
+  const { email, password } = loginUserBodySchema.parse(req.body);
 
   // Récupérer l'utilisateur en BDD
+  const user = await prisma.user.findUnique({ where: { email } });
 
   // Si pas d'utilisateur => 401
+  if (!user) {
+    throw new UnauthorizedError("Wrong credentials email/password"); // => plus sécurisé, impossible de savoir si l'utilisateur existe ou non, ou si c'est le mot de passe qui n'est pas bon.
+  }
 
   // Compare les mots de passe (celui fourni dans le body avec celui haché de la BDD).
-
+  const isMatching = await argon2.verify(user.password, password); // Cette fonction va re-haché le "mot de passe en clair" à l'aide du sel stocké sur le "mot de passe haché" et comparer les deux hash !
+  
   // Si pas de match => 401
+  if(!isMatching) {
+    throw new UnauthorizedError("Wrong credentials email/password");
+  }
 
   // Génère un JWT
   // - Payload : 
