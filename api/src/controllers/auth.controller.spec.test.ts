@@ -5,6 +5,7 @@ import assert from "node:assert";
 import argon2 from "argon2";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { config } from "../../config.ts";
+import { generateRefreshToken } from "./auth.controller.ts";
 
 describe("[POST] /auth/register", () => {
   it("should register the user in database (with its hashed password)", async () => {
@@ -244,3 +245,21 @@ describe("[GET] /auth/me", () => {
   });
 });
 
+describe("[POST] /auth/refresh", () => {
+  it("should generate new tokens", async () => {
+    // ARRANGE
+    // - Un user en BDD
+    const user = await prisma.user.create({ data: generateFakeUser() });
+    // - Un refresh token valide
+    const refreshToken = await generateRefreshToken(user);
+
+    // ACT
+    // - Faire l'appel avec le token dans le body
+    const { data } = await httpRequester.post("/auth/refresh", { refreshToken });
+    
+    // ASSERT
+    // - regarder la réponse : accessToken + refreshToken
+    assert.ok(data.accessToken);
+    assert.ok(data.refreshToken);
+  });
+});
