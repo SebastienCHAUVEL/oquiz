@@ -186,7 +186,7 @@ function extractAccessTokenFromRequest(req: Request) {
   // Récupérer le header "authorization"
   const authorizationHeader = req.headers.authorization; // "Bearer eyJhbGciOiJIUzI1..."
   if (! authorizationHeader || ! authorizationHeader.startsWith("Bearer ")) {
-    throw new UnauthorizedError("No authorization header provided missing 'Bearer' keyword");
+    throw new UnauthorizedError("Authorization header missing or does not contain Bearer keyword");
   }
 
   // Extraire la partie JWT du header (retirer le mot "Bearer")
