@@ -198,5 +198,35 @@ describe("[GET] /auth/me", () => {
     // ASSERT
     assert.equal(status, 401);
   });
+
+  it("should return a 401 when the accessToken is expired", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: generateFakeUser() });
+    const accessToken = jwt.sign({ userId: user.id }, config.jwtSecret, { expiresIn: "1ms" });
+    await new Promise(resolve => setTimeout(resolve, 10)); // Attend 10ms ==> notre JWT est expiré
+
+    // ACT
+    const { status } = await httpRequester.get("/auth/me", {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+
+    // ASSERT
+    assert.equal(status, 401);
+  });
+
+  it("should return a 401 when the accessToken is forged", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: generateFakeUser() });
+    const accessToken = jwt.sign({ userId: user.id }, config.jwtSecret);
+    const fakeAccessToken = accessToken.replaceAll("e", "f"); // Ne faites pas ça chez vous
+
+    // ACT
+    const { status } = await httpRequester.get("/auth/me", {
+      headers: { Authorization: `Bearer ${fakeAccessToken}` }
+    });
+
+    // ASSERT
+    assert.equal(status, 401);
+  });
 });
 
