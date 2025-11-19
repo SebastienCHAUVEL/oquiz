@@ -3,7 +3,7 @@ GET http://localhost:3000/api/health
 
 ### Get all users
 GET http://localhost:3000/api/users
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsInVzZXJSb2xlIjoibWVtYmVyIiwiaWF0IjoxNzYzNTU2MzQ4LCJleHAiOjE3NjM1NTk5NDh9.QhepQ6izxxtOZTFpjJzBSgG6xzYk6ck7km8lvQ8-uAE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJSb2xlIjoiYWRtaW4iLCJpYXQiOjE3NjM1NTY1NTEsImV4cCI6MTc2MzU2MDE1MX0.c8jAdN15rxMW4Ap3r9_QSu-aV1KcGZwRKjVbDqjVfiU
 
 
 ### Get one user
@@ -46,7 +46,7 @@ POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "bob@oclock.io",
+  "email": "alice@oclock.io",
   "password": "password"
 }
 

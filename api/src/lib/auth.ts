@@ -3,7 +3,7 @@ import { UnauthorizedError } from "./errors.ts";
 import type { JwtPayload } from "jsonwebtoken";
 import jwt from "jsonwebtoken";
 import { config } from "../../config.ts";
-import type { Role } from "../models/index.ts";
+import type { Role, User } from "../models/index.ts";
 
 export function extractAccessTokenFromRequest(req: Request) {
   // Récupérer l'accessToken depuis les cookies ? 
@@ -53,4 +53,21 @@ export function decodeJWT(accessToken: string) {
     // Si c'est un autre type d'erreur (quel type ? idk)
     throw error; // Alors on passe la main au global erreur handler
   }
+}
+
+export function generateAccessToken(user: User) {
+  // Génère un JWT
+  // - Payload : 
+  //   - userId
+  //   - role
+  // Signer : 
+  //   - JWT_SECRET dans le .env (-> config.ts)
+  // Durée de vie : 
+  //   - 1h dans l'.env (-> config.ts)
+  const paydload = {
+    userId: user.id,
+    userRole: user.role
+  };
+  const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" }); // JWT secret = sorte de "tampon" pour notre passport JWT qui atteste de sa non-falsification
+  return accessToken;
 }

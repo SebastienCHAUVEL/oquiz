@@ -1,8 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
-
-const apiBaseUrl = `http://localhost:${process.env.PORT}/api`;
+import { authedRequester } from "../../test/index.ts";
 
 describe("[GET] /api/users", () => {
   it("should return the users from the database", async () => {
@@ -15,8 +14,7 @@ describe("[GET] /api/users", () => {
 
     // ACT
     // --> faire l'appel fetch pour les récupérer
-    const httpResponse = await fetch(`${apiBaseUrl}/users`);
-    const body = await httpResponse.json();
+    const { data: body } = await authedRequester.get("/users");
 
     // ASSERT
     // --> s'assurer que ce sont bien les utilisateurs qu'on a inséré
@@ -27,8 +25,7 @@ describe("[GET] /api/users", () => {
 
   it("should return an empty array when the database is empty", async () => {
     // ACT
-    const httpResponse = await fetch(`${apiBaseUrl}/users`);
-    const body = await httpResponse.json();
+    const { data: body } = await authedRequester.get("/users");
 
     // ASSERT
     assert.equal(body.length, 0);
@@ -41,8 +38,7 @@ describe("[GET] /api/users", () => {
     ] });
 
     // ACT
-    const httpResponse = await fetch(`${apiBaseUrl}/users`);
-    const [alice] = await httpResponse.json(); // destructuration
+    const { data: [alice] } = await authedRequester.get("/users");
 
     // ASSERT
     assert.equal(alice.firstname, "Alice");
@@ -60,8 +56,7 @@ describe("[GET] /api/users", () => {
     ] });
 
     // ACT
-    const httpResponse = await fetch(`${apiBaseUrl}/users`);
-    const [alice] = await httpResponse.json();
+    const { data: [alice] } = await authedRequester.get("/users");
 
     // ASSERT
     assert.equal(alice.password, undefined); // On s'assure, advitam eternam, que l'API ne renverra plus les mdp des utilisateurs
@@ -79,8 +74,7 @@ describe("[GET] /api/users/:id", () => {
 
     // ACT
     // -> appeler l'utilisateur
-    const httpResponse = await fetch(`${apiBaseUrl}/users/${databaseUser.id}`);
-    const apiUser = await httpResponse.json();
+    const { data: apiUser } = await authedRequester.get(`/users/${databaseUser.id}`);
 
     // ASSERT
     // -> vérifier les champs, notamment que l'ID correspond bien
@@ -98,11 +92,10 @@ describe("[GET] /api/users/:id", () => {
     const userId = 42; // User qui n'existe pas !
 
     // ACT
-    const httpResponse = await fetch(`${apiBaseUrl}/users/${userId}`);
-    const body = await httpResponse.json();
+    const { data: body, status } = await authedRequester.get(`/users/${userId}`);
 
     // ASSERT
-    assert.equal(httpResponse.status, 404);
+    assert.equal(status, 404);
     assert.equal(body.error, "User not found");
     
   });

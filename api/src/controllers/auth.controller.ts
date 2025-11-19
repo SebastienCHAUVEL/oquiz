@@ -1,12 +1,10 @@
 import type { Request, Response } from "express";
 import crypto from "node:crypto";
 import argon2 from "argon2";
-import jwt from "jsonwebtoken";
 import z from "zod";
 import { prisma, type User } from "../models/index.ts";
 import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
-import { config } from "../../config.ts";
-import { decodeJWT, extractAccessTokenFromRequest } from "../lib/auth.ts";
+import { decodeJWT, extractAccessTokenFromRequest, generateAccessToken } from "../lib/auth.ts";
 
 export async function registerUser(req: Request, res: Response) {
   // Validation des données
@@ -164,23 +162,6 @@ export async function logoutUser(req: Request, res: Response) {
   res.clearCookie("accessToken");
   res.clearCookie("refreshToken");
   res.status(204).end(); // No Content
-}
-
-function generateAccessToken(user: User) {
-  // Génère un JWT
-  // - Payload : 
-  //   - userId
-  //   - role
-  // Signer : 
-  //   - JWT_SECRET dans le .env (-> config.ts)
-  // Durée de vie : 
-  //   - 1h dans l'.env (-> config.ts)
-  const paydload = {
-    userId: user.id,
-    userRole: user.role
-  };
-  const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" }); // JWT secret = sorte de "tampon" pour notre passport JWT qui atteste de sa non-falsification
-  return accessToken;
 }
 
 export async function generateRefreshToken(user: User) {
