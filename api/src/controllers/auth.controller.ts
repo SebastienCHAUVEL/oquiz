@@ -146,6 +146,10 @@ export async function getAuthenticatedUser(req: Request, res: Response) {
   res.json(user);
 }
 
+export async function refreshAccessToken(req: Request, res: Response) {
+  res.json({});
+}
+
 // On peut déclarer les interfaces APRES leur utilisation, pour faciliter la lecture
 // On peut tout à fait la déclarer AVANT la fonction
 // Dans un UserPayload, nous avons les champs de JwtPayload (iat, exp...) + les champs custom (userId)
