@@ -263,3 +263,17 @@ describe("[POST] /auth/refresh", () => {
     assert.ok(data.refreshToken);
   });
 });
+
+describe("[POST] /auth/logout", () => {
+  it("should unset the cookies", async () => {
+    // ARRANGE
+
+    // ACT
+    const { status, headers } = await httpRequester.post("/auth/logout");
+
+    // ASSERT
+    assert.equal(status, 204);
+    assert.equal(headers["set-cookie"]![0], 'accessToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT');
+    assert.equal(headers["set-cookie"]![1], 'refreshToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT');
+  });
+});

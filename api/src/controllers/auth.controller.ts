@@ -154,6 +154,18 @@ export async function refreshAccessToken(req: Request, res: Response) {
   res.json({ accessToken, refreshToken: newRefreshToken });
 }
 
+export async function logoutUser(req: Request, res: Response) {
+  // Comment logout un utilisateur
+  // Il suffit que le client "PERDE" son accessToken et son refreshToken ==> COTÉ CLIENT !
+  // Si le client les a stocké dans le localStorage ==> document.localStorage.deleteItem("accessToken") [COTE CLIENT / SVELTE]
+  // Si le client les a stocké dans les cookies     ==> le backend renvoie des nouveaux cookies "vierges" pour écraser ceux qui sont côté client
+  // NOTE : il faudrait également supprimer le(s) refresh token(s) de l'utilisateur qui fait la requête de la BDD
+  
+  res.clearCookie("accessToken");
+  res.clearCookie("refreshToken");
+  res.status(204).end(); // No Content
+}
+
 // On peut déclarer les interfaces APRES leur utilisation, pour faciliter la lecture
 // On peut tout à fait la déclarer AVANT la fonction
 // Dans un UserPayload, nous avons les champs de JwtPayload (iat, exp...) + les champs custom (userId)
