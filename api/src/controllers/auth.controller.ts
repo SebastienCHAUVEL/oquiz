@@ -218,7 +218,7 @@ function generateAccessToken(user: User) {
   return accessToken;
 }
 
-async function generateRefreshToken(user: User) {
+export async function generateRefreshToken(user: User) {
   // Générer un refresh token (token opaque, ie. token sans information) de 7jours
   const refreshToken = crypto.randomBytes(64).toString("base64"); // chaine de caractère de 64 caractères aléatoire
 
