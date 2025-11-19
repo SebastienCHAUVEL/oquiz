@@ -122,14 +122,7 @@ export async function loginUser(req: Request, res: Response) {
 }
 
 export async function getAuthenticatedUser(req: Request, res: Response) {
-  // Récupérer le header "authorization"
-  const authorizationHeader = req.headers.authorization; // "Bearer eyJhbGciOiJIUzI1..."
-  if (! authorizationHeader || ! authorizationHeader.startsWith("Bearer ")) {
-    throw new UnauthorizedError("No authorization header provided missing 'Bearer' keyword");
-  }
-
-  // Extraire la partie JWT du header (retirer le mot "Bearer")
-  const accessToken = authorizationHeader.substring("Bearer ".length); // "eyJhbGciOiJIUzI1...""
+  const accessToken = extractAccessTokenFromRequest(req);
 
   // Valider et décoder le JWT 
   const payload = decodeJWT(accessToken);
@@ -153,14 +146,12 @@ export async function getAuthenticatedUser(req: Request, res: Response) {
   res.json(user);
 }
 
-
 // On peut déclarer les interfaces APRES leur utilisation, pour faciliter la lecture
 // On peut tout à fait la déclarer AVANT la fonction
 // Dans un UserPayload, nous avons les champs de JwtPayload (iat, exp...) + les champs custom (userId)
 interface UserPayload extends JwtPayload {
   userId: number;
 }
-
 
 function decodeJWT(accessToken: string) {
   // Gestion des erreurs lors du décodage du payload
@@ -184,4 +175,21 @@ function decodeJWT(accessToken: string) {
     // Si c'est un autre type d'erreur (quel type ? idk)
     throw error; // Alors on passe la main au global erreur handler
   }
+}
+
+function extractAccessTokenFromRequest(req: Request) {
+  // Récupérer l'accessToken depuis les cookies ? 
+  if (typeof req.cookies.accessToken === "string") {
+    return req.cookies.accessToken;
+  }
+
+  // Récupérer le header "authorization"
+  const authorizationHeader = req.headers.authorization; // "Bearer eyJhbGciOiJIUzI1..."
+  if (! authorizationHeader || ! authorizationHeader.startsWith("Bearer ")) {
+    throw new UnauthorizedError("No authorization header provided missing 'Bearer' keyword");
+  }
+
+  // Extraire la partie JWT du header (retirer le mot "Bearer")
+  const accessToken = authorizationHeader.substring("Bearer ".length); // "eyJhbGciOiJIUzI1...""
+  return accessToken;
 }

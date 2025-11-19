@@ -191,6 +191,20 @@ describe("[GET] /auth/me", () => {
     assert.equal(data.password, undefined);
   });
 
+  it("should return the info when the JWT is provided in cookies", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: generateFakeUser() });
+    const accessToken = jwt.sign({ userId: user.id }, config.jwtSecret);
+
+    // ACT
+    const { status } = await httpRequester.get("/auth/me", {
+      headers: { Cookie: `accessToken=${accessToken}` }
+    });
+
+    // ASSERT
+    assert.equal(status, 200);
+  });
+
   it("should return a 401 when the accessToken is not provided", async () => {
     // ACT
     const { status } = await httpRequester.get("/auth/me");
