@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
-import { httpRequester } from "../../test/index.ts";
+import { adminRequester, authorRequester } from "../../test/index.ts";
 
 describe("[GET] /levels", () => {
   it("should return all levels", async () => {
@@ -14,7 +14,7 @@ describe("[GET] /levels", () => {
       
     // ACT
     // --> faire l'appel de la route
-    const { data: body } = await httpRequester("/levels"); // CALL HTTP
+    const { data: body } = await adminRequester.get("/levels"); // CALL HTTP
       
     // ASSERT
     // --> Vérifier que la réponse contient 2 niveaux
@@ -41,7 +41,7 @@ describe("[POST] /levels", () => {
     const body = { name: "Niveau à créer" };
 
     // ACT
-    await httpRequester.post("/levels", body); // Appel API avec Axios
+    await adminRequester.post("/levels", body); // Appel API avec Axios
 
     // ASSERT
     const createdLevel = await prisma.level.findFirstOrThrow();
@@ -53,7 +53,7 @@ describe("[POST] /levels", () => {
     const body = { name: "Niveau à créer" };
 
     // ACT
-    const { data, status } = await httpRequester.post("/levels", body);
+    const { data, status } = await adminRequester.post("/levels", body);
 
     // ASSERT
     assert.equal(status, 201);
@@ -68,7 +68,7 @@ describe("[POST] /levels", () => {
     const body = { name: "" }; // Pas de nom !
 
     // ACT
-    const { status } = await httpRequester.post("/levels", body);
+    const { status } = await adminRequester.post("/levels", body);
 
     // ASSERT
     assert.equal(status, 422);
@@ -80,10 +80,21 @@ describe("[POST] /levels", () => {
     const body = { name: "Déjà pris" }; // - créer un body avec le même nom
 
     // ACT
-    const { status } = await httpRequester.post("/levels", body);
+    const { status } = await adminRequester.post("/levels", body);
     
     // ASSERT
     assert.equal(status, 409);
+  });
+
+  it("should return a 403 status when the requester is only a 'author' but not an 'admin'", async () => {
+    // ARRANGE
+    const body = { name: "Niveau à créer" };
+
+    // ACT
+    const { status } = await authorRequester.post("/levels", body);
+
+    // ASSERT
+    assert.equal(status, 403);
   });
 });
 
@@ -97,7 +108,7 @@ describe("[PATCH] /levels/:id", () => {
 
     // ACT
     // - Appel API
-    await httpRequester.patch(`/levels/${levelToUpdate.id}`, body);
+    await adminRequester.patch(`/levels/${levelToUpdate.id}`, body);
 
     // ASSERT
     // - Regarder dans la BDD si le niveau a été mis à jour
@@ -113,7 +124,7 @@ describe("[PATCH] /levels/:id", () => {
     const body = { name: "Nouveau nom du level" };
 
     // ACT
-    const { status, data } = await httpRequester.patch(`/levels/${levelToUpdate.id}`, body);
+    const { status, data } = await adminRequester.patch(`/levels/${levelToUpdate.id}`, body);
 
     // ASSERT
     assert.equal(status, 200);
@@ -129,7 +140,7 @@ describe("[PATCH] /levels/:id", () => {
     const body = { name: "Nouveau nom" };
 
     // ACT
-    const { status } = await httpRequester.patch(`/levels/${unexistingLevelId}`, body);
+    const { status } = await adminRequester.patch(`/levels/${unexistingLevelId}`, body);
 
     // ASSERT
     assert.equal(status, 404);
@@ -142,7 +153,7 @@ describe("[PATCH] /levels/:id", () => {
     const body = { name: "Déjà pris" };
 
     // ACT
-    const { status } = await httpRequester.patch(`/levels/${levelToUpdate.id}`, body);
+    const { status } = await adminRequester.patch(`/levels/${levelToUpdate.id}`, body);
     
     // ASSERT
     assert.equal(status, 409);
@@ -160,7 +171,7 @@ describe("[PATCH] /levels/:id", () => {
     const body = { name: "Nouveau nom du level" };
 
     // ACT
-    const { status, data } = await httpRequester.patch(`/levels/${levelToUpdate.id}`, body);
+    const { status, data } = await adminRequester.patch(`/levels/${levelToUpdate.id}`, body);
 
     // ASSERT
     // - cette erreur renvoie bien une 500

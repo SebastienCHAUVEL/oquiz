@@ -8,9 +8,17 @@ export class HttpError extends Error {
   }
 }
 
+// "Tu n'as pas fourni le JWT, ou bien il n'est pas valide"
 export class UnauthorizedError extends HttpError {
   constructor(message: string) {
     super(message, 401);
+  }
+}
+
+// "Tu as fourni le JWT, mais tu n'as pas les droits/rôles nécessaires"
+export class ForbiddenError extends HttpError {
+  constructor(message: string) {
+    super(message, 403);
   }
 }
 
