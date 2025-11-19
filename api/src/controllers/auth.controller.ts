@@ -119,3 +119,8 @@ export async function loginUser(req: Request, res: Response) {
   // Le renvoyer dans le BODY
   res.json({ accessToken, refreshToken });
 }
+
+export async function getAuthenticatedUser(req: Request, res: Response) {
+  res.json({});
+}
+
