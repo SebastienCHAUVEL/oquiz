@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { after, before, beforeEach } from "node:test";
+import { after, before, beforeEach, type TestContext } from "node:test";
 import { prisma } from "../../src/models/index.ts";
 import { app } from "../../src/app.ts";
 import type { Server } from "node:http";
@@ -37,7 +37,11 @@ before(() => {
 });
 
 // S'execute AVANT CHAQUE TEST
-beforeEach(async () => {
+beforeEach(async (t) => {
+  // Désactiver les logs des console.info()
+  // Commenter cette ligne si vous souhaitez voir les console.info() dans vos tests
+  (t as TestContext).mock.method(console, "info", () => {});
+
   // Vider les données de la BDD de test (en concervant les tables existantes) => truncate
   await truncateTables();
 });

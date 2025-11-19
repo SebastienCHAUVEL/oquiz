@@ -1,4 +1,4 @@
-import type {Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { decodeJWT, extractAccessTokenFromRequest } from "../lib/auth.ts";
 import type { Role } from "../models/index.ts";
 import { ForbiddenError } from "../lib/errors.ts";
@@ -9,7 +9,11 @@ export function checkRoles(roles: Role[]) {
     const accessToken = extractAccessTokenFromRequest(req);
     
     // Décoder et valider l'accès token
-    const { userRole } = decodeJWT(accessToken);
+    const { userId, userRole } = decodeJWT(accessToken);
+
+    // Accrocher le role et userId à `req` pour s'en reservir dans les controleurs futurs
+    req.userId = userId;
+    req.userRole = userRole;
 
     // Vérifier le rôle de l'utilisateur
     if (! roles.includes(userRole)) {

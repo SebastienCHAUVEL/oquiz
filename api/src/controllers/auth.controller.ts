@@ -4,7 +4,7 @@ import argon2 from "argon2";
 import z from "zod";
 import { prisma, type User } from "../models/index.ts";
 import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
-import { decodeJWT, extractAccessTokenFromRequest, generateAccessToken } from "../lib/auth.ts";
+import { generateAccessToken } from "../lib/auth.ts";
 
 export async function registerUser(req: Request, res: Response) {
   // Validation des données
@@ -94,13 +94,8 @@ export async function loginUser(req: Request, res: Response) {
 }
 
 export async function getAuthenticatedUser(req: Request, res: Response) {
-  const accessToken = extractAccessTokenFromRequest(req);
-
-  // Valider et décoder le JWT 
-  const payload = decodeJWT(accessToken);
-
-  // Récupérer le userId du payload
-  const userId = payload.userId;
+  // A condition d'avoir mis le middleware checkRoles juste avant ce controlleur pour avoir accès au userId dans "req"
+  const userId = req.userId;
 
   // Récupérer le user en BDD (sans son mot de passe)
   const user = await prisma.user.findUnique({

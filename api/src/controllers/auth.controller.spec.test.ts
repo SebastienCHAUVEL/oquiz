@@ -6,6 +6,7 @@ import argon2 from "argon2";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { config } from "../../config.ts";
 import { generateRefreshToken } from "./auth.controller.ts";
+import { generateAccessToken } from "../lib/auth.ts";
 
 describe("[POST] /auth/register", () => {
   it("should register the user in database (with its hashed password)", async () => {
@@ -172,7 +173,7 @@ describe("[GET] /auth/me", () => {
     // - Un user
     const user = await prisma.user.create({ data: generateFakeUser() });
     // - Un jeton JWT correspondant à ce user (soit en appellant la route /login || soit en appelant la fonction jwt.sign)
-    const accessToken = jwt.sign({ userId: user.id }, config.jwtSecret);
+    const accessToken = generateAccessToken(user);
 
     // ACT
     // - On oublie pas le header d'authorization
@@ -195,7 +196,7 @@ describe("[GET] /auth/me", () => {
   it("should return the info when the JWT is provided in cookies", async () => {
     // ARRANGE
     const user = await prisma.user.create({ data: generateFakeUser() });
-    const accessToken = jwt.sign({ userId: user.id }, config.jwtSecret);
+    const accessToken = generateAccessToken(user);
 
     // ACT
     const { status } = await httpRequester.get("/auth/me", {
