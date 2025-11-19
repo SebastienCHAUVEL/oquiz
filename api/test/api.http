@@ -47,3 +47,8 @@ Content-Type: application/json
   "email": "john@oclock.io",
   "password": "Toto42!!"
 }
+
+
+### Get user info
+GET http://localhost:3000/api/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc2MzUzOTcyOSwiZXhwIjoxNzYzNTQzMzI5fQ.0-8h0f4Zt4YMybeq-J2e6TTmQ55cfeOB0mVBK29WorA
