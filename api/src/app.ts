@@ -3,6 +3,7 @@ import cors from "cors";
 import { config } from "../config.ts";
 import { router as apiRouter } from "./routers/index.router.ts";
 import { globalErrorHandler } from "./middlewares/global-error-handler.middleware.ts";
+import cookieParser from "cookie-parser";
 
 // Create Express app
 export const app = express();
@@ -11,7 +12,10 @@ export const app = express();
 app.use(cors({ origin: config.allowedOrigin }));
 
 // Body parser
-app.use(express.json()); // parse body de type `application/json` // prend le "body de la requête" et ça l'ajoute à "req.body" (dé-serialization)
+app.use(express.json()); // parse body de type `application/json` // prend le "body de la requête" et ça l'ajoute à "req.body" (dé-serialization)``
+
+// Cookie parser
+app.use(cookieParser());
 
 // Configure app
 app.use("/api", apiRouter);
