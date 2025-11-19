@@ -147,6 +147,34 @@ export async function getAuthenticatedUser(req: Request, res: Response) {
 }
 
 export async function refreshAccessToken(req: Request, res: Response) {
+  // Récupérer le refresh token fourni (soit dans le body, soit dans les cookies)
+  const rawToken = req.body.refreshToken || req.cookies.refreshToken; // taKhXtq6rAlR...
+
+  // Valider son type (string)
+  const token = z.string().parse(rawToken); // Si parsing fails => 422 (global error handler)
+
+  // Récupérer le refresh token en BDD (accompagné de son utilisateur)
+  const refreshToken = await prisma.refreshToken.findFirst({ where: { token } }); // { token, userId, ... }
+
+  // Si PAS EN BDD => 401
+  if (! refreshToken) { throw new UnauthorizedError("Invalid refresh token"); }
+
+  // Si NON VALIDE => 401
+  // Si la date actuelle est APRES la date d'expiration du token, alors il est périmé
+  if (new Date() > refreshToken.expires_at) { throw new UnauthorizedError("Expired refresh token"); }
+
+  // Supprimer les refreshTokens de l'utilisateur avant d'en créer un autre
+  await prisma.refreshToken.deleteMany({ where: { user_id: refreshToken.user_id } });
+
+
+  // On génère un nouvel : 
+  // - accessToken
+  // - refreshToken
+
+  // On les renvoies :
+  // - dans les cookies
+  // - dans le body
+
   res.json({});
 }
 

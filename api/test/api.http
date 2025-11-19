@@ -54,7 +54,7 @@ GET http://localhost:3000/api/auth/me
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc2MzU0MTM4MSwiZXhwIjoxNzYzNTQ0OTgxfQ.XxkGo6P2C9qbKPaZz-NDCCKr_OVshrOmbLMvAetvxao
 
 
-## Refresh Access Token
+### Refresh Access Token
 POST http://localhost:3000/api/auth/refresh
 Content-Type: application/json
 
