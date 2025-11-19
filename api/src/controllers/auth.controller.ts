@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import crypto from "node:crypto";
 import argon2 from "argon2";
-import jwt from "jsonwebtoken";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 import z from "zod";
 import { prisma } from "../models/index.ts";
 import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
@@ -121,6 +121,46 @@ export async function loginUser(req: Request, res: Response) {
 }
 
 export async function getAuthenticatedUser(req: Request, res: Response) {
-  res.json({});
+  // Récupérer le header "authorization"
+  const authorizationHeader = req.headers.authorization; // "Bearer eyJhbGciOiJIUzI1..."
+  if (! authorizationHeader || ! authorizationHeader.startsWith("Bearer ")) {
+    throw new UnauthorizedError("No authorization header provided missing 'Bearer' keyword");
+  }
+
+  // Extraire la partie JWT du header (retirer le mot "Bearer")
+  const accessToken = authorizationHeader.substring("Bearer ".length); // "eyJhbGciOiJIUzI1...""
+
+  // Valider et décoder le JWT 
+  // - non expiré
+  // - non falsifié (signature)
+  // - en extraire le payload { userId }
+  const payload = jwt.verify(accessToken, config.jwtSecret) as UserPayload;
+
+  // TODO : gérer les erreurs !
+
+  // Récupérer le userId du payload
+  const userId = payload.userId;
+
+  // Récupérer le user en BDD (sans son mot de passe)
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    omit: { password: true }
+    // Mieux : utiliser `select` et choisir explicitement les champs que l'on renvoie
+  });
+
+  // Si pas d'utilisateur correspondant au JWT fourni
+  if (!user) {
+    throw new UnauthorizedError("Provided JWT does not match any user currently in database");
+  }
+
+  // Le renvoyer
+  res.json(user);
 }
 
+
+// On peut déclarer les interfaces APRES leur utilisation, pour faciliter la lecture
+// On peut tout à fait la déclarer AVANT la fonction
+// Dans un UserPayload, nous avons les champs de JwtPayload (iat, exp...) + les champs custom (userId)
+interface UserPayload extends JwtPayload {
+  userId: number;
+}
