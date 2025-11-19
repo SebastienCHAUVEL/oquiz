@@ -4,7 +4,7 @@ import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
 import z from "zod";
-import { prisma } from "../models/index.ts";
+import { prisma, type User } from "../models/index.ts";
 import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
 import { config } from "../../config.ts";
 
@@ -82,40 +82,14 @@ export async function loginUser(req: Request, res: Response) {
     throw new UnauthorizedError("Wrong credentials email/password");
   }
 
-  // Génère un JWT
-  // - Payload : 
-  //   - userId
-  //   - role (quand on l'aura)
-  // Signer : 
-  //   - JWT_SECRET dans le .env (-> config.ts)
-  // Durée de vie : 
-  //   - 1h dans l'.env (-> config.ts)
-  const paydload = {
-    userId: user.id
-  };
-  const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" }); // JWT secret = sorte de "tampon" pour notre passport JWT qui atteste de sa non-falsification
+  // Générer le JWT
+  const accessToken = generateAccessToken(user);
 
-  // Générer un refresh token (token opaque, ie. token sans information) de 7jours
-  const refreshToken = crypto.randomBytes(64).toString("base64"); // chaine de caractère de 64 caractères aléatoire
-
-  // Insérer le refresh token en BDD
-  await prisma.refreshToken.create({ data: {
-    token: refreshToken,
-    user_id: user.id,
-    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-    //                   ^ nb de MS mtn  +   7 jours en MS
-  } });
+  // Générer et sauvegarder le refreshToken
+  const refreshToken = await generateRefreshToken(user);
 
   // (Bonus) Le renvoyer dans les cookies
-  res.cookie("accessToken", accessToken, {
-    maxAge: 1 * 60 * 60 * 1000, // 1h en MS
-    httpOnly: true // en HTTPOnly, les cookies ne sont pas lisible par le code frontend (console.log(document.cookies) -> rien !)) => sécurité !
-  });
-  res.cookie("refreshToken", refreshToken, {
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 jours en MS
-    httpOnly: true,
-    path: "/api/auth/refresh" // Pour préciser que le client ne doit envoyer le cookie que s'il fait une requête vers la route /api/auth/refresh (et pas sur les autres routes !)
-  });
+  setTokensInCookies(res, accessToken, refreshToken);
  
   // Le renvoyer dans le BODY
   res.json({ accessToken, refreshToken });
@@ -154,7 +128,10 @@ export async function refreshAccessToken(req: Request, res: Response) {
   const token = z.string().parse(rawToken); // Si parsing fails => 422 (global error handler)
 
   // Récupérer le refresh token en BDD (accompagné de son utilisateur)
-  const refreshToken = await prisma.refreshToken.findFirst({ where: { token } }); // { token, userId, ... }
+  const refreshToken = await prisma.refreshToken.findFirst({
+    where: { token },
+    include: { user: true } // JOINTURE entre la table des "refreshToken" et la tables des "user"
+  }); // { id, token, expires_at, user: {...} }
 
   // Si PAS EN BDD => 401
   if (! refreshToken) { throw new UnauthorizedError("Invalid refresh token"); }
@@ -166,16 +143,15 @@ export async function refreshAccessToken(req: Request, res: Response) {
   // Supprimer les refreshTokens de l'utilisateur avant d'en créer un autre
   await prisma.refreshToken.deleteMany({ where: { user_id: refreshToken.user_id } });
 
+  // On génère des nouveaux tokens
+  const accessToken = generateAccessToken(refreshToken.user);
+  const newRefreshToken = await generateRefreshToken(refreshToken.user);
 
-  // On génère un nouvel : 
-  // - accessToken
-  // - refreshToken
+  // On les renvoies dans les cookies
+  setTokensInCookies(res, accessToken, newRefreshToken);
 
-  // On les renvoies :
-  // - dans les cookies
-  // - dans le body
-
-  res.json({});
+  // Et également dans le body
+  res.json({ accessToken, refreshToken: newRefreshToken });
 }
 
 // On peut déclarer les interfaces APRES leur utilisation, pour faciliter la lecture
@@ -224,4 +200,48 @@ function extractAccessTokenFromRequest(req: Request) {
   // Extraire la partie JWT du header (retirer le mot "Bearer")
   const accessToken = authorizationHeader.substring("Bearer ".length); // "eyJhbGciOiJIUzI1...""
   return accessToken;
+}
+
+function generateAccessToken(user: User) {
+  // Génère un JWT
+  // - Payload : 
+  //   - userId
+  //   - role (quand on l'aura)
+  // Signer : 
+  //   - JWT_SECRET dans le .env (-> config.ts)
+  // Durée de vie : 
+  //   - 1h dans l'.env (-> config.ts)
+  const paydload = {
+    userId: user.id
+  };
+  const accessToken = jwt.sign(paydload, config.jwtSecret, { expiresIn: "1h" }); // JWT secret = sorte de "tampon" pour notre passport JWT qui atteste de sa non-falsification
+  return accessToken;
+}
+
+async function generateRefreshToken(user: User) {
+  // Générer un refresh token (token opaque, ie. token sans information) de 7jours
+  const refreshToken = crypto.randomBytes(64).toString("base64"); // chaine de caractère de 64 caractères aléatoire
+
+  // Insérer le refresh token en BDD
+  await prisma.refreshToken.create({ data: {
+    token: refreshToken,
+    user_id: user.id,
+    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    //                   ^ nb de MS mtn  +   7 jours en MS
+  } });
+
+  return refreshToken;
+}
+
+function setTokensInCookies(res: Response, accessToken: string, refreshToken: string) {
+  res.cookie("accessToken", accessToken, {
+    maxAge: 1 * 60 * 60 * 1000, // 1h en MS
+    httpOnly: true // en HTTPOnly, les cookies ne sont pas lisible par le code frontend (console.log(document.cookies) -> rien !)) => sécurité !
+  });
+
+  res.cookie("refreshToken", refreshToken, {
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 jours en MS
+    httpOnly: true,
+    path: "/api/auth/refresh" // Pour préciser que le client ne doit envoyer le cookie que s'il fait une requête vers la route /api/auth/refresh (et pas sur les autres routes !)
+  });
 }
