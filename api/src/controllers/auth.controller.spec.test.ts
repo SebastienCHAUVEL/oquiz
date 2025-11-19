@@ -1,9 +1,10 @@
 import { describe, it } from "node:test";
-import { httpRequester } from "../../test/index.ts";
+import { generateFakeUser, httpRequester } from "../../test/index.ts";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
 import argon2 from "argon2";
 import jwt, { type JwtPayload } from "jsonwebtoken";
+import { config } from "../../config.ts";
 
 describe("[POST] /auth/register", () => {
   it("should register the user in database (with its hashed password)", async () => {
@@ -163,3 +164,39 @@ describe("[POST] /auth/login", () => {
     assert.equal(data.error, "Wrong credentials email/password");
   });
 });
+
+describe("[GET] /auth/me", () => {
+  it("should return the user info when a valid JWT is provided", async () => {
+    // ARRANGE
+    // - Un user
+    const user = await prisma.user.create({ data: generateFakeUser() });
+    // - Un jeton JWT correspondant à ce user (soit en appellant la route /login || soit en appelant la fonction jwt.sign)
+    const accessToken = jwt.sign({ userId: user.id }, config.jwtSecret);
+
+    // ACT
+    // - On oublie pas le header d'authorization
+    const { data, status } = await httpRequester.get("/auth/me", {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+
+    // ASSERT
+    // - On regarde si le user renvoyé correspond à celui qu'on avait créé
+    assert.equal(status, 200);
+    assert.equal(data.id, user.id);
+    assert.equal(data.firstname, user.firstname);
+    assert.equal(data.lastname, user.lastname);
+    assert.equal(data.email, user.email);
+    assert.equal(data.created_at, user.created_at.toISOString());
+    assert.equal(data.updated_at, user.updated_at.toISOString());
+    assert.equal(data.password, undefined);
+  });
+
+  it("should return a 401 when the accessToken is not provided", async () => {
+    // ACT
+    const { status } = await httpRequester.get("/auth/me");
+
+    // ASSERT
+    assert.equal(status, 401);
+  });
+});
+
