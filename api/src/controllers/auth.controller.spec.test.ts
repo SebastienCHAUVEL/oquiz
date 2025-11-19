@@ -1,5 +1,5 @@
 import { describe, it } from "node:test";
-import { authedRequester, generateFakeUser, httpRequester } from "../../test/index.ts";
+import { adminRequester, generateFakeUser, httpRequester } from "../../test/index.ts";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
 import argon2 from "argon2";
@@ -269,7 +269,7 @@ describe("[POST] /auth/logout", () => {
     // ARRANGE
 
     // ACT
-    const { status, headers } = await authedRequester.post("/auth/logout");
+    const { status, headers } = await adminRequester.post("/auth/logout");
 
     // ASSERT
     assert.equal(status, 204);

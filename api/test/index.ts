@@ -28,14 +28,16 @@ export const httpRequester = axios.create({
 
 
 // ==== POUR FAIRE DES APPELS HTTP AUTHENTIFIÉ (via un JWT dans le header) DANS LES TESTS ====
-export const authedRequester = axios.create({
-  baseURL: `http://localhost:${config.port}/api`,
-  headers: { "Authorization": `Bearer ${buildJWT()}`},
-  validateStatus: () => true // Faire en sorte que l'instance AXIOS ne lève pas d'erreur quand on a une 4XX ou une 5XX mais simplement la renvoie
-});
+export const authedRequester = buildAuthedRequester(generateFakeUser({ role: "member" })); // Request en tant que member
+export const authorRequester = buildAuthedRequester(generateFakeUser({ role: "author"})); // Request en tant qu'auteur
+export const adminRequester = buildAuthedRequester(generateFakeUser({ role: "admin"}));
 
-function buildJWT() {
-  const fakeAdmin = generateFakeUser({ role: "admin" }); // Il n'est pas sauvé en base, mais puisque c'est du stateless ce n'est pas grave !
-  const jwt = generateAccessToken(fakeAdmin);
-  return jwt;
+export function buildAuthedRequester(user: User) {
+  const jwt = generateAccessToken(user);
+
+  return axios.create({
+    baseURL: `http://localhost:${config.port}/api`,
+    headers: { "Authorization": `Bearer ${jwt}`},
+    validateStatus: () => true // Faire en sorte que l'instance AXIOS ne lève pas d'erreur quand on a une 4XX ou une 5XX mais simplement la renvoie
+  });
 }
