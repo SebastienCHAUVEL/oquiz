@@ -30,9 +30,6 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
       res.status(404).json({ error: error.message });
       return;
     }
-    // Autres erreurs liés à prisma
-    res.status(400).json({ error: error.message });
-    return;
   }
 
   // Logger (pour les dev qui debuggent)
