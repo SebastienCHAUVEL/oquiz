@@ -2,6 +2,7 @@ import axios from "axios";
 import { config } from "../config.ts";
 import type { User } from "../prisma/generated/prisma/client.ts";
 import { generateAccessToken } from "../src/lib/auth.ts";
+import { prisma } from "../src/models/index.ts";
 
 // Utilitaire pour fabriquer un faux utilisateur
 let fakeUserId = 0;
@@ -34,10 +35,19 @@ export const adminRequester = buildAuthedRequester(generateFakeUser({ role: "adm
 
 export function buildAuthedRequester(user: User) {
   const jwt = generateAccessToken(user);
-  
+
   return axios.create({
     baseURL: `http://localhost:${config.port}/api`,
     headers: { "Authorization": `Bearer ${jwt}`},
     validateStatus: () => true // Faire en sorte que l'instance AXIOS ne lève pas d'erreur quand on a une 4XX ou une 5XX mais simplement la renvoie
   });
+}
+
+export async function generateQuizzes(author_id: number) {
+  const quizzes = [];
+  for (let i = 1; i <= 20; i++) {
+    const record = await prisma.quiz.create({ data: { title: `test ${i}`, description: "test", author_id}});
+    quizzes.push(record);    
+  }
+  return quizzes;
 }

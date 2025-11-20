@@ -49,3 +49,25 @@ export async function getAllQuizzes(req: Request, res: Response) {
 
   res.json(filteredQuizzes);
 }
+
+export async function GetRecentQuizzes(req: Request, res: Response) {
+  // TODO: add include tags
+  const quizzes = await prisma.quiz.findMany({
+    include: {
+      author: {
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          email: true,
+          created_at: true,
+          updated_at: true
+        }
+      }
+    },
+    orderBy: { published_at: 'desc' },
+    take: 6
+  });
+
+  res.json(quizzes);
+}
