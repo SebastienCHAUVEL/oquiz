@@ -165,7 +165,7 @@ describe("[GET /quizzes/recent", () => {
     const databaseUser = await prisma.user.create({ data: {
       firstname: "John", lastname: "Doe", email: "john@oclock.io", password: "1234"
     } });
-    // Add 20 quizzes to test pagination
+    // Add 20 quizzes to test 6 last
     const quizzes = await generateQuizzes(databaseUser.id);
       
     // ACT
@@ -197,45 +197,57 @@ describe("[GET /quizzes/recent", () => {
   });
 });
 
-describe("[GET] /levels/:id", () => {
-  it("should return the requested level", async () => {
+describe("[GET] /quizzes/:id", () => {
+  it("should return the requested quizz with his author", async () => {
     // ARRANGE
-    // -> créer un level en BDD
-    const databaseLevel = await prisma.level.create({ data: {
-      name: "test"
+    const databaseUser = await prisma.user.create({ data: {
+      firstname: "John", lastname: "Doe", email: "john@oclock.io", password: "1234"
     } });
+    const databaseQuiz = await prisma.quiz.create({ data: 
+      { title: "test", description: "test", author_id: databaseUser.id}
+    });
 
     // ACT
-    // -> appeler le level
-    const { data: apiLevel } = await adminRequester.get(`/levels/${databaseLevel.id}`);
+    const { data: body } = await adminRequester.get(`/quizzes/${databaseQuiz.id}`);
 
     // ASSERT
-    // -> vérifier les champs, notamment que l'ID correspond bien
-    assert.equal(apiLevel.id, databaseLevel.id);
-    assert.equal(apiLevel.name, databaseLevel.name);
-    assert.equal(apiLevel.created_at, databaseLevel.created_at.toISOString());
-    assert.equal(apiLevel.updated_at, databaseLevel.updated_at.toISOString());
+    assert.deepStrictEqual(body, {
+      author: {
+        id: databaseUser.id,
+        firstname: databaseUser.firstname,
+        lastname: databaseUser.lastname,
+        email: databaseUser.email,
+        created_at: databaseUser.created_at.toISOString(),
+        updated_at: databaseUser.updated_at.toISOString()
+      },
+      id: databaseQuiz.id,
+      title: databaseQuiz.title,
+      description: databaseQuiz.description,
+      author_id: databaseQuiz.author_id,
+      published_at: databaseQuiz.published_at.toISOString(),
+      updated_at: databaseQuiz.updated_at.toISOString()
+    });
   });
 
-  it("should return a 404 status when the requested level does not exist", async () => {
+  it("should return a 404 status when the requested quizz does not exist", async () => {
     // ARRANGE
-    const levelId = 42; 
+    const QuizId = 42; 
 
     // ACT
-    const { data: body, status } = await adminRequester.get(`/levels/${levelId}`);
+    const { data: body, status } = await adminRequester.get(`/quizzes/${QuizId}`);
 
     // ASSERT
     assert.equal(status, 404);
-    assert.equal(body.error, "Level not found");
+    assert.equal(body.error, "Quiz not found");
     
   });
 
-  it("should return a 422 status when the level id is not a positif number", async () => {
+  it("should return a 422 status when the quiz id is not a positif number", async () => {
     // ARRANGE
-    const levelId = 'm'; 
+    const QuizId = 'm'; 
 
     // ACT
-    const { status } = await adminRequester.get(`/levels/${levelId}`);
+    const { status } = await adminRequester.get(`/quizzes/${QuizId}`);
 
     // ASSERT
     assert.equal(status, 422);
