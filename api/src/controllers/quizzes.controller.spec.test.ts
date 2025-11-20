@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
-import { adminRequester, authorRequester } from "../../test/index.ts";
+import { adminRequester, authorRequester, generateQuizzes } from "../../test/index.ts";
 
 describe("[GET] /quizzes", () => {
   it("should return all quizzes when no query params is requested", async () => {
@@ -60,17 +60,14 @@ describe("[GET] /quizzes", () => {
       firstname: "John", lastname: "Doe", email: "john@oclock.io", password: "1234"
     } });
     // Add 20 quizzes to test pagination
-    const quizzes = [];
-    for (let i = 1; i <= 20; i++) {
-      const record = await prisma.quiz.create({ data: { title: `test ${i}`, description: "test", author_id: databaseUser.id}});
-      quizzes.push(record);    
-    }
+    const quizzes = await generateQuizzes(databaseUser.id);
       
     // ACT
     const { data: body } = await adminRequester.get("/quizzes?page=2"); // CALL HTTP
       
     // ASSERT
     const expectRecordsArray = [];
+    // Build the expected records
     for (let i = 10; i < 20; i++) {
       const record = {
         author: {
@@ -91,7 +88,6 @@ describe("[GET] /quizzes", () => {
       expectRecordsArray.push(record);    
     }
     assert.deepStrictEqual(body, expectRecordsArray);
-
   });
   
   it("should return the quizzes order by publication date", async () => {
@@ -159,6 +155,45 @@ describe("[GET] /quizzes", () => {
         updated_at: quizzes[0].updated_at.toISOString(),
       }
     ]);
+  });
+});
+
+describe("[GET /quizzes/recent", () => {
+  it("should return the 6 last quizzes", async () => {
+    // ARRANGE
+    // Add an user for quizzes
+    const databaseUser = await prisma.user.create({ data: {
+      firstname: "John", lastname: "Doe", email: "john@oclock.io", password: "1234"
+    } });
+    // Add 20 quizzes to test pagination
+    const quizzes = await generateQuizzes(databaseUser.id);
+      
+    // ACT
+    const { data: body } = await adminRequester.get("/quizzes/recent"); // CALL HTTP
+      
+    // ASSERT
+    const expectRecordsArray = [];
+    // Build the expected records
+    for (let i = 19; i > 13; i--) {
+      const record = {
+        author: {
+          id: databaseUser.id,
+          firstname: databaseUser.firstname,
+          lastname: databaseUser.lastname,
+          email: databaseUser.email,
+          created_at: databaseUser.created_at.toISOString(),
+          updated_at: databaseUser.updated_at.toISOString()
+        },
+        id: quizzes[i].id,
+        title: quizzes[i].title,
+        description: quizzes[i].description,
+        author_id: quizzes[i].author_id,
+        published_at: quizzes[i].published_at.toISOString(),
+        updated_at: quizzes[i].updated_at.toISOString()
+      };
+      expectRecordsArray.push(record);    
+    }
+    assert.deepStrictEqual(body, expectRecordsArray);
   });
 });
 
