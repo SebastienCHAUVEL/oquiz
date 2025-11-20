@@ -43,16 +43,12 @@ describe("[GET] /levels/:id", () => {
       name: "test"
     } });
 
-
     // ACT
     // -> appeler le level
     const { data: apiLevel } = await adminRequester.get(`/levels/${databaseLevel.id}`);
 
     // ASSERT
     // -> vérifier les champs, notamment que l'ID correspond bien
-    console.log(databaseLevel);
-    console.log(apiLevel);
-    
     assert.equal(apiLevel.id, databaseLevel.id);
     assert.equal(apiLevel.name, databaseLevel.name);
     assert.equal(apiLevel.created_at, databaseLevel.created_at.toISOString());
@@ -61,7 +57,7 @@ describe("[GET] /levels/:id", () => {
 
   it("should return a 404 status when the requested level does not exist", async () => {
     // ARRANGE
-    const levelId = 42; // User qui n'existe pas !
+    const levelId = 42; 
 
     // ACT
     const { data: body, status } = await adminRequester.get(`/levels/${levelId}`);
@@ -74,7 +70,7 @@ describe("[GET] /levels/:id", () => {
 
   it("should return a 422 status when the level id is not a positif number", async () => {
     // ARRANGE
-    const levelId = 'm'; // User qui n'existe pas !
+    const levelId = 'm'; 
 
     // ACT
     const { status } = await adminRequester.get(`/levels/${levelId}`);
@@ -84,6 +80,51 @@ describe("[GET] /levels/:id", () => {
   });
 
 });
+
+describe("[DELETE] /levels/:id", () => {
+  it("should return a 204 status when the requested level is deleted in database", async () => {
+    // ARRANGE
+    const databaseLevel = await prisma.level.create({ data: {
+      name: "test"
+    } });
+
+
+    // ACT
+    const { status } = await adminRequester.delete(`/levels/${databaseLevel.id}`);
+    const level = await prisma.level.findUnique({
+      where: { id: databaseLevel.id }
+    });
+    
+    // ASSERT
+    assert.equal(level, undefined);
+    assert.equal(status, 204);
+  });
+
+  it("should return a 404 status when the requested level does not exist", async () => {
+    // ARRANGE
+    const levelId = 42; 
+
+    // ACT
+    const { status } = await adminRequester.delete(`/levels/${levelId}`);
+
+    // ASSERT
+    assert.equal(status, 404);
+    
+  });
+
+  it("should return a 422 status when the level id is not a positif number", async () => {
+    // ARRANGE
+    const levelId = 'm'; 
+
+    // ACT
+    const { status } = await adminRequester.delete(`/levels/${levelId}`);
+
+    // ASSERT
+    assert.equal(status, 422);
+  });
+
+});
+
 
 describe("[POST] /levels", () => {
   it("should save a level in database", async () => {
