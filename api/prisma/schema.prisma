@@ -31,6 +31,7 @@ model User {
   role Role @default(member)
 
   refresh_tokens RefreshToken[] // ALIAS User->RefreshToken
+  quizzes Quiz[] // ALIAS User->Quiz
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now()) @updatedAt // @updatedAt permet d'automatiquement modifier le updated_at lorsque l'enregistrement est modifié
@@ -62,4 +63,19 @@ model RefreshToken {
   expires_at DateTime
 
   @@map("refresh_token")
+}
+
+model Quiz {
+  id Int @id @default(autoincrement())
+
+  title String 
+  description String 
+
+  author    User @relation(fields: [author_id], references: [id]) // ALIAS Quiz -> User
+  author_id Int
+
+  published_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  @@map("quiz")
 }
