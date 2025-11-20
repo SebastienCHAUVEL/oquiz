@@ -3,17 +3,40 @@ import argon2 from "argon2";
 import { prisma } from "./index.ts";
 
 // Ajouter quelques utilisateurs dans la BDD
-await prisma.user.createMany({ data: [
-  { firstname: "Alice", lastname: "Oclock", email: "alice@oclock.io", password: await argon2.hash("password"), role: "admin" },
-  { firstname: "Bob", lastname: "Oclock", email: "bob@oclock.io", password: await argon2.hash("password") },
-  { firstname: "Carol", lastname: "Oclock", email: "caroline@oclock.io", password: await argon2.hash("password") }
-]});
+const alice = await prisma.user.create({ data: {
+  firstname: "Alice", 
+  lastname: "Oclock", 
+  email: "alice@oclock.io", 
+  password: await argon2.hash("password"), 
+  role: "admin" 
+}});
+const bob = await prisma.user.create({ data: {
+  firstname: "Bob", 
+  lastname: "Oclock", 
+  email: "bob@oclock.io", 
+  password: await argon2.hash("password"), 
+  role: "admin" 
+}});
+const carol = await prisma.user.create({ data: {
+  firstname: "Carol", 
+  lastname: "Oclock", 
+  email: "caroline@oclock.io", 
+  password: await argon2.hash("password"), 
+  role: "admin" 
+}});
 
 // Ajouter quelques levels dans la BDD
 await prisma.level.createMany({ data: [
   { name: "Facile" },
   { name: "Moyen" },
   { name: "Difficile" },
+]});
+
+// Ajouter quelques quizzes dans la BDD
+await prisma.quiz.createMany({ data: [
+  { title: "Lord of the ring", description: "Quiz sur le seigneur des anneaux", author_id: alice.id},
+  { title: "Horror show", description: "quizz sur les films d'horreurs", author_id: bob.id},
+  { title: "South Park", description: "quizz sur south park", author_id: carol.id},
 ]});
 
 // Déconnecter le client Prisma
