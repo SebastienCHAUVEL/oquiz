@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import z from "zod";
 import { HttpError } from "../lib/errors.ts";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
 // Un middleware d'erreur dans express prend 4 paramètres
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -18,6 +19,19 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
   if (error instanceof HttpError) {
     console.info(error);
     res.status(error.statusCode).json({ error: error.message });
+    return;
+  }
+
+  // Si l'erreur est une erreur Prisma connue
+  if (error instanceof PrismaClientKnownRequestError) {
+    console.info(error);
+    // Si prisma ne trouve pas une ressource (exemple dans un delete) --> cf https://www.prisma.io/docs/orm/reference/error-reference#common
+    if (error.code === "P2025") {
+      res.status(404).json({ error: error.message });
+      return;
+    }
+    // Autres erreurs liés à prisma
+    res.status(400).json({ error: error.message });
     return;
   }
 

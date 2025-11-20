@@ -27,6 +27,22 @@ export async function getOneLevel(req: Request, res: Response) {
   res.json(level);
 }
 
+export async function deleteOneLevel(req: Request, res: Response) {
+  const levelId = z.coerce.number().min(1).parse(req.params.id);
+
+  // TODO: add filter: if level has questions -> no delete
+  const level = await prisma.level.delete({
+    where: { id: levelId }
+  });
+  
+  if (! level) {
+    throw new NotFoundError("Level not found"); // Global error handler => 404
+  }
+  
+  // Return NO CONTENT status for delete
+  res.status(204).end();
+}
+
 export async function createLevel(req: Request, res: Response) {
   // Créer un schéma de validation
   const createLevelSchema = z.object({
