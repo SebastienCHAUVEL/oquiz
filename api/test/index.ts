@@ -34,7 +34,7 @@ export const adminRequester = buildAuthedRequester(generateFakeUser({ role: "adm
 
 export function buildAuthedRequester(user: User) {
   const jwt = generateAccessToken(user);
-
+  
   return axios.create({
     baseURL: `http://localhost:${config.port}/api`,
     headers: { "Authorization": `Bearer ${jwt}`},

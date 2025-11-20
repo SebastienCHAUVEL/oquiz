@@ -35,6 +35,56 @@ describe("[GET] /levels", () => {
   });
 });
 
+describe("[GET] /levels/:id", () => {
+  it("should return the requested level", async () => {
+    // ARRANGE
+    // -> créer un level en BDD
+    const databaseLevel = await prisma.level.create({ data: {
+      name: "test"
+    } });
+
+
+    // ACT
+    // -> appeler le level
+    const { data: apiLevel } = await adminRequester.get(`/levels/${databaseLevel.id}`);
+
+    // ASSERT
+    // -> vérifier les champs, notamment que l'ID correspond bien
+    console.log(databaseLevel);
+    console.log(apiLevel);
+    
+    assert.equal(apiLevel.id, databaseLevel.id);
+    assert.equal(apiLevel.name, databaseLevel.name);
+    assert.equal(apiLevel.created_at, databaseLevel.created_at.toISOString());
+    assert.equal(apiLevel.updated_at, databaseLevel.updated_at.toISOString());
+  });
+
+  it("should return a 404 status when the requested level does not exist", async () => {
+    // ARRANGE
+    const levelId = 42; // User qui n'existe pas !
+
+    // ACT
+    const { data: body, status } = await adminRequester.get(`/levels/${levelId}`);
+
+    // ASSERT
+    assert.equal(status, 404);
+    assert.equal(body.error, "Level not found");
+    
+  });
+
+  it("should return a 422 status when the level id is not a positif number", async () => {
+    // ARRANGE
+    const levelId = 'm'; // User qui n'existe pas !
+
+    // ACT
+    const { status } = await adminRequester.get(`/levels/${levelId}`);
+
+    // ASSERT
+    assert.equal(status, 422);
+  });
+
+});
+
 describe("[POST] /levels", () => {
   it("should save a level in database", async () => {
     // ARRANGE

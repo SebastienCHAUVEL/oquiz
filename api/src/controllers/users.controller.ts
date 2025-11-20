@@ -23,7 +23,7 @@ export async function getOneUser(req: Request, res: Response) {
     return; // On arrête la fonction
     // On pourrait throw new Error mais dans ce cas, il faudrait un try/catch qui s'occupe de récupérer l'erreur puis de répondre au client de manière appropriée
   }
-
+  
   // Le renvoyer
   res.json(user);
 }
