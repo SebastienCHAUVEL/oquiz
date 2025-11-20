@@ -12,6 +12,21 @@ export async function getAllLevels(req: Request, res: Response) {
   res.json(levels);
 }
 
+export async function getOneLevel(req: Request, res: Response) {
+  const levelId = z.coerce.number().min(1).parse(req.params.id);
+
+  // TODO: add questions id to level
+  const level = await prisma.level.findUnique({
+    where: { id: levelId }
+  });
+
+  if (! level) {
+    throw new NotFoundError("Level not found"); // Global error handler => 404
+  }
+  
+  res.json(level);
+}
+
 export async function createLevel(req: Request, res: Response) {
   // Créer un schéma de validation
   const createLevelSchema = z.object({
