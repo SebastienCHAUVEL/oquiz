@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.ts";
-import { ConflictError, NotFoundError } from "../lib/errors.ts";
+import { NotFoundError } from "../lib/errors.ts";
 
 
 export async function getAllQuizzes(req: Request, res: Response) {
@@ -70,4 +70,30 @@ export async function GetRecentQuizzes(req: Request, res: Response) {
   });
 
   res.json(quizzes);
+}
+
+export async function getOneQuiz(req: Request, res: Response) {
+  const quizId = z.coerce.number().min(1).parse(req.params.id);
+  // TODO: add include tags
+  const quiz = await prisma.quiz.findUnique({
+    where: { id: quizId },
+    include: {
+      author: {
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          email: true,
+          created_at: true,
+          updated_at: true
+        }
+      }
+    }
+  });
+
+  if(!quiz) {
+    throw new NotFoundError("Quiz not found");
+  }
+
+  res.json(quiz);
 }

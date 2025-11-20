@@ -46,7 +46,14 @@ export function buildAuthedRequester(user: User) {
 export async function generateQuizzes(author_id: number) {
   const quizzes = [];
   for (let i = 1; i <= 20; i++) {
-    const record = await prisma.quiz.create({ data: { title: `test ${i}`, description: "test", author_id}});
+    const record = await prisma.quiz.create({
+      data: {
+        title: `test ${i}`,
+        description: "test",
+        author_id,
+        published_at: new Date(Date.now() + i * 1000) // Delay for correct order
+      }
+    });
     quizzes.push(record);    
   }
   return quizzes;
