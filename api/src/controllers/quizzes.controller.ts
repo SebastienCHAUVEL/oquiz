@@ -15,7 +15,6 @@ export async function getAllQuizzes(req: Request, res: Response) {
     orderBy = { published_at: 'desc' };
   }
   
-  // TODO: add include tags
   const quizzes = await prisma.quiz.findMany({
     include: {
       author: {
@@ -26,6 +25,18 @@ export async function getAllQuizzes(req: Request, res: Response) {
           email: true,
           created_at: true,
           updated_at: true
+        }
+      },
+      tags: {
+        select: {
+          tag: {
+            select: {
+              id: true,
+              name: true,
+              parent: true,
+              children: true
+            }
+          }
         }
       }
     },
@@ -51,7 +62,6 @@ export async function getAllQuizzes(req: Request, res: Response) {
 }
 
 export async function GetRecentQuizzes(req: Request, res: Response) {
-  // TODO: add include tags
   const quizzes = await prisma.quiz.findMany({
     include: {
       author: {
@@ -62,6 +72,18 @@ export async function GetRecentQuizzes(req: Request, res: Response) {
           email: true,
           created_at: true,
           updated_at: true
+        }
+      },
+      tags: {
+        select: {
+          tag: {
+            select: {
+              id: true,
+              name: true,
+              parent: true,
+              children: true
+            }
+          }
         }
       }
     },
@@ -74,7 +96,6 @@ export async function GetRecentQuizzes(req: Request, res: Response) {
 
 export async function getOneQuiz(req: Request, res: Response) {
   const quizId = z.coerce.number().min(1).parse(req.params.id);
-  // TODO: add include tags
   const quiz = await prisma.quiz.findUnique({
     where: { id: quizId },
     include: {
@@ -86,6 +107,18 @@ export async function getOneQuiz(req: Request, res: Response) {
           email: true,
           created_at: true,
           updated_at: true
+        }
+      },
+      tags: {
+        select: {
+          tag: {
+            select: {
+              id: true,
+              name: true,
+              parent: true,
+              children: true
+            }
+          }
         }
       }
     }

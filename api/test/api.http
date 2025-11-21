@@ -66,4 +66,8 @@ Content-Type: application/json
 
 ### Get all tags
 GET http://localhost:3000/api/tags
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsInVzZXJSb2xlIjoibWVtYmVyIiwiaWF0IjoxNzYzNzE4NTI1LCJleHAiOjE3NjM3MjIxMjV9.3maRttI7gLeGE2_NirOSAmsDy-AbuX7ZnsNAm9h82M4
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsInVzZXJSb2xlIjoibWVtYmVyIiwiaWF0IjoxNzYzNzIyNDU4LCJleHAiOjE3NjM3MjYwNTh9.oxbr93oSM5MNz_UgCM2Sw23yOGW0We5Byvjtd7KJih8
+
+### Get all quizzes
+GET http://localhost:3000/api/quizzes
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsInVzZXJSb2xlIjoibWVtYmVyIiwiaWF0IjoxNzYzNzIyNDU4LCJleHAiOjE3NjM3MjYwNTh9.oxbr93oSM5MNz_UgCM2Sw23yOGW0We5Byvjtd7KJih8
