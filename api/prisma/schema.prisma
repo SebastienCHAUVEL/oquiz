@@ -77,5 +77,34 @@ model Quiz {
   published_at DateTime @default(now())
   updated_at DateTime @default(now()) @updatedAt
 
+  tags QuizHasTag[]
+
   @@map("quiz")
+}
+
+model Tag {
+  id        Int     @id @default(autoincrement())
+
+  name      String  @unique()
+
+  parent_id Int?
+  parent    Tag?    @relation("TagToTag", fields: [parent_id], references: [id])
+  children  Tag[]   @relation("TagToTag")
+
+  quizzes   QuizHasTag[]
+
+  @@map("tag")
+}
+
+
+model QuizHasTag{
+
+  quiz_id Int
+  tag_id Int
+
+  quiz    Quiz @relation(fields: [quiz_id], references: [id])
+  tag    Tag @relation(fields: [tag_id], references: [id])
+
+  @@id([quiz_id, tag_id])
+  @@map("quiz_has_tag")
 }
