@@ -16,5 +16,15 @@ await prisma.level.createMany({ data: [
   { name: "Difficile" },
 ]});
 
+// Ajouter quelques thèmes
+await prisma.tag.createMany({ data: [
+  { id: 1, name: "Sport", author_id: 1 },
+  { id: 2, name: "Cuisine", author_id: 1, color: "#ff00ff" },
+  { id: 3, name: "Web Dev", author_id: 1 },
+  { id: 4, name: "Frontend", author_id: 1, parent_tag_id: 3 },
+  { id: 5, name: "Backend", author_id: 1, parent_tag_id: 3 }
+]});
+
+
 // Déconnecter le client Prisma
 await prisma.$disconnect();

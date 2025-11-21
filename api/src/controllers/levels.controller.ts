@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.ts";
 import { ConflictError, NotFoundError } from "../lib/errors.ts";
+import { parseIdFromParams } from "./utils.ts";
 
 
 export async function getAllLevels(req: Request, res: Response) {
@@ -10,6 +11,22 @@ export async function getAllLevels(req: Request, res: Response) {
 
   // Les renvoyer
   res.json(levels);
+}
+
+export async function getOneLevel(req: Request, res: Response) {
+  // Récupérer l'ID du level
+  const levelId = await parseIdFromParams(req.params.id); // Si Error => 422 automatique. Sinon : TS infère le type de la variable !
+
+  // Récupèrer le level dans la BDD
+  const level = await prisma.level.findUnique({ where: { id: levelId } });
+
+  // Si le niveau demande n'existe pas => 404
+  if (! level) {
+    throw new NotFoundError("Level not found");
+  }
+
+  // Renvoyer le niveau
+  res.json(level);
 }
 
 export async function createLevel(req: Request, res: Response) {
@@ -33,8 +50,7 @@ export async function createLevel(req: Request, res: Response) {
 
 export async function updateLevel(req: Request, res: Response) {
   // Récupérer l'ID du level à mettre à jour depuis les params
-  // -> Valider dans la foulée
-  const levelId = z.coerce.number().min(1).parse(req.params.id); // Si parsing fail => Global error handler => 422
+  const levelId = await parseIdFromParams(req.params.id);
 
   // Récupérer les données du level à mettre à jour depuis le body
   // -> Valider via un schéma Zod
@@ -62,6 +78,19 @@ export async function updateLevel(req: Request, res: Response) {
 
   // Renvoyer le niveau mis à jour
   res.json(updatedLevel);
+}
+
+export async function deleteLevel(req: Request, res: Response) {
+  const levelId = await parseIdFromParams(req.params.id);
+
+  const level = await prisma.level.findUnique({ where: { id: levelId } });
+  if (!level) { throw new NotFoundError("Level not found"); }
+
+  // TODO: check that the level is not linked to some questions before deleting it
+
+  await prisma.level.delete({ where: { id: levelId } });
+
+  res.status(204).end();
 }
 
 async function assertLevelNameIsAvailable(levelName: string) {

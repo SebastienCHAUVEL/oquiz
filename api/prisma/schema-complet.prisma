@@ -1,0 +1,160 @@
+// Schéma complémentaire pour les curieux (potentiellement incomplet)
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  member
+  author
+  admin
+}
+
+model User {
+  id        Int    @id @default(autoincrement())
+  firstname String
+  lastname  String
+  email     String @unique
+  password  String
+
+  role Role @default(member)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  quizzes      Quiz[]
+  Attempt      Attempt[]
+  RefreshToken RefreshToken[]
+  created_tags Tag[]
+
+  @@map("users") // Nom de la table en BDD
+}
+
+model Quiz {
+  id          Int     @id @default(autoincrement())
+  title       String
+  description String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  author    User @relation(fields: [author_id], references: [id])
+  author_id Int
+
+  questions Question[]
+  tags      QuizHasTag[]
+  Attempt   Attempt[]
+
+  @@map("quizzes")
+}
+
+model Question {
+  id          Int     @id @default(autoincrement())
+  description String
+  anecdote    String?
+  wiki_link   String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  quiz    Quiz @relation(fields: [quiz_id], references: [id])
+  quiz_id Int
+
+  choices  Choice[]
+  level    Level?   @relation(fields: [level_id], references: [id])
+  level_id Int?
+
+  @@map("questions")
+}
+
+model Level {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  questions Question[]
+
+  @@map("levels")
+}
+
+model Choice {
+  id          Int     @id @default(autoincrement())
+  description String
+  is_valid    Boolean
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  question    Question @relation(fields: [question_id], references: [id])
+  question_id Int
+
+  @@map("choices")
+}
+
+model Tag {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  parent_tag    Tag?  @relation("TagHasSubTag", fields: [parent_tag_id], references: [id])
+  children_tags Tag[] @relation("TagHasSubTag")
+  parent_tag_id Int?
+
+  quizzes QuizHasTag[]
+
+  author    User @relation(fields: [author_id], references: [id])
+  author_id Int
+
+  @@map("tags")
+}
+
+model QuizHasTag {
+  quiz    Quiz @relation(fields: [quiz_id], references: [id])
+  quiz_id Int
+
+  tag    Tag @relation(fields: [tag_id], references: [id])
+  tag_id Int
+
+  @@id([quiz_id, tag_id])
+  @@map("quizzes_has_tags")
+}
+
+model Attempt {
+  id        Int @id @default(autoincrement())
+  score     Int
+  max_score Int
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  user    User @relation(fields: [user_id], references: [id])
+  user_id Int
+
+  quiz    Quiz @relation(fields: [quiz_id], references: [id])
+  quiz_id Int
+
+  @@map("attempts")
+}
+
+model RefreshToken {
+  id    Int    @id @default(autoincrement())
+  token String
+
+  issued_at  DateTime @default(now())
+  expires_at DateTime
+
+  user    User @relation(fields: [user_id], references: [id])
+  user_id Int
+
+  @@map("refresh_tokens")
+}

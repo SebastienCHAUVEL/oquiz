@@ -4,6 +4,8 @@ import { config } from "../config.ts";
 import { router as apiRouter } from "./routers/index.router.ts";
 import { globalErrorHandler } from "./middlewares/global-error-handler.middleware.ts";
 import cookieParser from "cookie-parser";
+import { xssSanitizer } from "./middlewares/xss-sanitizer.middleware.ts";
+import { helmetMiddleware } from "./middlewares/helmet.middleware.ts";
 
 // Create Express app
 export const app = express();
@@ -17,7 +19,13 @@ app.use(express.json()); // parse body de type `application/json` // prend le "b
 // Cookie parser
 app.use(cookieParser());
 
-// Configure app
+// XSS protection
+app.use(xssSanitizer);
+
+// Helmet protection
+app.use(helmetMiddleware);
+
+// Configuration
 app.use("/api", apiRouter);
 
 // Global error handler

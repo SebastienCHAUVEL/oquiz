@@ -35,6 +35,35 @@ describe("[GET] /levels", () => {
   });
 });
 
+describe("[GET] /api/levels/:id", () => {
+  it("should return the requested level from the database", async () => {
+    // ARRANGE
+    const level = await prisma.level.create({ data: { name: "Niveau" } });
+
+    // ACT
+    const { data: body } = await adminRequester.get(`/levels/${level.id}`);
+
+    // ASSERT
+    assert.deepStrictEqual(body, {
+      id: level.id,
+      name: level.name,
+      created_at: level.created_at.toISOString(),
+      updated_at: level.updated_at.toISOString()
+    });
+  });
+
+  it("should return a 404 when the requested level does not exist", async () => {
+    // ARRANGE
+    const unexistingLevelId = 42;
+
+    // ACT
+    const { status } = await adminRequester.get(`/levels/${unexistingLevelId}`);
+
+    // ASSERT
+    assert.equal(status, 404);
+  });
+});
+
 describe("[POST] /levels", () => {
   it("should save a level in database", async () => {
     // ARRANGE
@@ -181,5 +210,26 @@ describe("[PATCH] /levels/:id", () => {
     // CLEAN UP
     // - remettre le comportement initial de la fonction
     prisma.level.update = prismaLevelUpdate;
+  });
+});
+
+
+describe("[DELETE] /api/levels/:id", () => {
+  it("should delete the levels from the database", async () => {
+    const level = await prisma.level.create({ data: { name: "Niveau à supprimer" } });
+
+    const { status } = await adminRequester.delete(`/levels/${level.id}`);
+
+    assert.equal(status, 204);
+    const remainingNumberOfLevels = await prisma.level.count();
+    assert.equal(remainingNumberOfLevels, 0);
+  });
+
+  it("should return a 404 when the level to delete does not exist", async () => {
+    const UNEXISTING_LEVEL_ID = 42;
+
+    const { status } = await adminRequester.delete(`/levels/${UNEXISTING_LEVEL_ID}`);
+
+    assert.equal(status, 404);
   });
 });
