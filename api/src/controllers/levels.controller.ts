@@ -13,6 +13,22 @@ export async function getAllLevels(req: Request, res: Response) {
   res.json(levels);
 }
 
+export async function getOneLevel(req: Request, res: Response) {
+  // Récupérer l'ID du level
+  const levelId = await parseIdFromParams(req.params.id); // Si Error => 422 automatique. Sinon : TS infère le type de la variable !
+
+  // Récupèrer le level dans la BDD
+  const level = await prisma.level.findUnique({ where: { id: levelId } });
+
+  // Si le niveau demande n'existe pas => 404
+  if (! level) {
+    throw new NotFoundError("Level not found");
+  }
+
+  // Renvoyer le niveau
+  res.json(level);
+}
+
 export async function createLevel(req: Request, res: Response) {
   // Créer un schéma de validation
   const createLevelSchema = z.object({
