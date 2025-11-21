@@ -165,6 +165,33 @@ describe("[POST] /auth/login", () => {
     assert.equal(status, 401);
     assert.equal(data.error, "Wrong credentials email/password");
   });
+
+  it("should bounce on the rate limiter (429) when too many requests are provided", async () => {
+    // ARRANGE
+    const USER_CREDENTIALS = { email: "rate@limit.io", password: "Password123!" };
+    await prisma.user.create({ data: {
+      firstname: "Rate",
+      lastname: "Limit",
+      email: USER_CREDENTIALS.email,
+      password: await argon2.hash(USER_CREDENTIALS.password)
+    }});
+    const NB_OF_REQUESTS = 20;
+
+    // ACT & ASSERT
+    // On fait plusieurs appels pour atteindre la limite du rate-limiter
+    for (let i = 0; i < NB_OF_REQUESTS; i++) {
+      const { status } = await httpRequester.post("/auth/login", { email: "wrong@email.io", password: "wrongpassword" });
+      if (status === 429) {
+        // Rate limiter kicked in
+        assert.equal(status, 429);
+        return;
+      }
+    }
+
+    // Si aucun appel ne bounce sur le race limiter, alors le test n'est pas concluant
+    assert.fail("Rate limiter should have been triggered");
+
+  });
 });
 
 describe("[GET] /auth/me", () => {
