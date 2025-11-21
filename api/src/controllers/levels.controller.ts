@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.ts";
 import { ConflictError, NotFoundError } from "../lib/errors.ts";
+import { parseIdFromParams } from "./utils.ts";
 
 
 export async function getAllLevels(req: Request, res: Response) {
@@ -33,8 +34,7 @@ export async function createLevel(req: Request, res: Response) {
 
 export async function updateLevel(req: Request, res: Response) {
   // Récupérer l'ID du level à mettre à jour depuis les params
-  // -> Valider dans la foulée
-  const levelId = z.coerce.number().min(1).parse(req.params.id); // Si parsing fail => Global error handler => 422
+  const levelId = await parseIdFromParams(req.params.id);
 
   // Récupérer les données du level à mettre à jour depuis le body
   // -> Valider via un schéma Zod
