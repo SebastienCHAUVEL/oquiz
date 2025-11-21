@@ -7,3 +7,4 @@ export const router = Router();
 router.get("/quizzes", checkRoles(["member", "author", "admin"]), getAllQuizzes);
 router.get("/quizzes/recent", GetRecentQuizzes);
 router.get("/quizzes/:id", getOneQuiz);
+// TODO: GET	/quizzes/:id/questions

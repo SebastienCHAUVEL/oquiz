@@ -51,7 +51,32 @@ export async function generateQuizzes(author_id: number) {
         title: `test ${i}`,
         description: "test",
         author_id,
-        published_at: new Date(Date.now() + i * 1000) // Delay for correct order
+        published_at: new Date(Date.now() + i * 1000), // Delay for correct order
+        tags: {
+          create: [
+            {
+              tag: {
+                create: {
+                  name: `Tag ${i}`,
+                }
+              }
+            }
+          ]
+        }
+      },
+      include: {
+        tags: {
+          select: {
+            tag: {
+              select: {
+                id: true,
+                name: true,
+                parent: true,
+                children: true
+              }
+            }
+          }
+        }
       }
     });
     quizzes.push(record);    

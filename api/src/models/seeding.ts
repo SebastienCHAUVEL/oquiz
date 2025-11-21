@@ -33,11 +33,63 @@ await prisma.level.createMany({ data: [
 ]});
 
 // Ajouter quelques quizzes dans la BDD
-await prisma.quiz.createMany({ data: [
+const quizzes = await prisma.quiz.createManyAndReturn({ data: [
   { title: "Lord of the ring", description: "Quiz sur le seigneur des anneaux", author_id: alice.id},
   { title: "Horror show", description: "quizz sur les films d'horreurs", author_id: bob.id},
   { title: "South Park", description: "quizz sur south park", author_id: carol.id},
 ]});
+
+// Ajouter quelques tags dans la BDD
+const fantasy = await prisma.tag.create({
+  data: {
+    name: "Fantastique",
+    quizzes: {
+      create: [
+        { quiz: { connect: { id: quizzes[0].id } } }
+      ]
+    }
+  }
+});
+
+const trash = await prisma.tag.create({
+  data: {
+    name: "Trash",
+    quizzes: {
+      create: [
+        { quiz: { connect: { id: quizzes[1].id } } },
+        { quiz: { connect: { id: quizzes[2].id } } }
+      ]
+    }
+  }
+});
+
+const cartoon = await prisma.tag.create({
+  data: {
+    name: "Dessin animé",
+    quizzes: {
+      create: [
+        { quiz: { connect: { id: quizzes[2].id } } }
+      ]
+    }
+  }
+});
+
+const bloody = await prisma.tag.create({
+  data: {
+    name: "Sanglant",
+    parent_id: trash.id,
+    quizzes: {
+      create: [
+        { quiz: { connect: { id: quizzes[1].id } } },
+        { quiz: { connect: { id: quizzes[2].id } } }
+      ]
+    }
+  }
+});
+
+
+
+
 
 // Déconnecter le client Prisma
 await prisma.$disconnect();
