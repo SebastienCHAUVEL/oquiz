@@ -212,3 +212,24 @@ describe("[PATCH] /levels/:id", () => {
     prisma.level.update = prismaLevelUpdate;
   });
 });
+
+
+describe("[DELETE] /api/levels/:id", () => {
+  it("should delete the levels from the database", async () => {
+    const level = await prisma.level.create({ data: { name: "Niveau à supprimer" } });
+
+    const { status } = await adminRequester.delete(`/levels/${level.id}`);
+
+    assert.equal(status, 204);
+    const remainingNumberOfLevels = await prisma.level.count();
+    assert.equal(remainingNumberOfLevels, 0);
+  });
+
+  it("should return a 404 when the level to delete does not exist", async () => {
+    const UNEXISTING_LEVEL_ID = 42;
+
+    const { status } = await adminRequester.delete(`/levels/${UNEXISTING_LEVEL_ID}`);
+
+    assert.equal(status, 404);
+  });
+});

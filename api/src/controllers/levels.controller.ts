@@ -80,6 +80,19 @@ export async function updateLevel(req: Request, res: Response) {
   res.json(updatedLevel);
 }
 
+export async function deleteLevel(req: Request, res: Response) {
+  const levelId = await parseIdFromParams(req.params.id);
+
+  const level = await prisma.level.findUnique({ where: { id: levelId } });
+  if (!level) { throw new NotFoundError("Level not found"); }
+
+  // TODO: check that the level is not linked to some questions before deleting it
+
+  await prisma.level.delete({ where: { id: levelId } });
+
+  res.status(204).end();
+}
+
 async function assertLevelNameIsAvailable(levelName: string) {
   const nbOfLevelExisting = await prisma.level.count({ where: { name: levelName } }); // On compte le nombre de niveau avec déjà le même nom
   if (nbOfLevelExisting > 0) {
