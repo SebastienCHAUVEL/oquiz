@@ -31,6 +31,7 @@ model User {
   role Role @default(member)
 
   refresh_tokens RefreshToken[] // ALIAS User->RefreshToken
+  created_tags   Tag[]
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now()) @updatedAt // @updatedAt permet d'automatiquement modifier le updated_at lorsque l'enregistrement est modifié
@@ -62,4 +63,19 @@ model RefreshToken {
   expires_at DateTime
 
   @@map("refresh_token")
+}
+
+model Tag {
+  id            Int      @id @default(autoincrement())
+  name          String
+  color         String?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @default(now()) @updatedAt
+  parent_tag    Tag?     @relation("TagToTag", fields: [parent_tag_id], references: [id])
+  children_tags Tag[]    @relation("TagToTag")
+  parent_tag_id Int?
+  author        User     @relation(fields: [author_id], references: [id])
+  author_id     Int
+
+  @@map("tags")
 }
