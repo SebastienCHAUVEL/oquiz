@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
-import { adminRequester, authorRequester, generateQuizzes } from "../../test/index.ts";
+import { adminRequester, generateQuizzes } from "../../test/index.ts";
 
 describe("[GET] /quizzes", () => {
   it("should return all quizzes when no query params is requested", async () => {

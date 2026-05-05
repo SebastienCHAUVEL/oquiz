@@ -7,12 +7,7 @@ import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
 import { generateAccessToken } from "../lib/auth.ts";
 
 export async function registerUser(req: Request, res: Response) {
-  // Validation des données
-  // Schéma de validation pour le body : 
-  // - firstname: string, non vide
-  // - lastname: string, non vide
-  // - email: string, non vide
-  // - password: string, non vide, min 8 caractères, au moins 1 chiffre, 1 majuscule, 1 minuscule
+  // Input validation
   const registerUserBodySchema = z.object({
     firstname: z.string().min(1),
     lastname: z.string().min(1),
@@ -25,19 +20,19 @@ export async function registerUser(req: Request, res: Response) {
       .regex(/[^a-zA-Z0-9]/, "Password should contain a special character")
   });
 
-  // Récupère et parse le body
+  // Retrieve and parse the request body
   const { firstname, lastname, email, password } = registerUserBodySchema.parse(req.body);
 
-  // Autre vérification : email non déjà pris => 409 (Conflict)
+  // Make sure the email is not already taken => 409 (Conflict)
   const alreadyExistingUser = await prisma.user.findFirst({ where: { email } });
   if (alreadyExistingUser) {
     throw new ConflictError("Email already taken");
   }
 
-  // Hacher le mot de passe (bcrypt, argon2, scrypt)
+  // Hash the password (bcrypt, argon2, scrypt)
   const hashedPassword = await argon2.hash(password);
 
-  // Appel de la BDD pour enregistrer l'utilisateur
+  // Persist the new user in the database
   const createdUser = await prisma.user.create({
     data: {
       firstname,
@@ -50,9 +45,7 @@ export async function registerUser(req: Request, res: Response) {
     }
   });
 
-  // Réponse au client : 
-  // - id / firstname / lastname / email / created_at / updated_at  (PAS LE PASSWORD HACHÉ)
-  // Attention : avec Omit, il faut penser à faire un test pour vérifier qu'aucun autre champs n'est renvoyé, sous peine de prendre le risque futur de renvoyer un nouveau champ confidentiel par erreur
+  // Send the response back to the client
   res.status(201).json(createdUser);
 }
 

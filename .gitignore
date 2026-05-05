@@ -1,3 +1,10 @@
 data/
-.env.docker
 node_modules/
+
+# env (jamais committés - utiliser les .env.example comme template)
+.env.docker
+api/.env
+client/.env
+
+# travail dossier professionnel (séparé du repo public)
+docs/dossier pro/

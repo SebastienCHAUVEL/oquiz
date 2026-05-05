@@ -5,22 +5,22 @@ import { ForbiddenError } from "../lib/errors.ts";
 
 export function checkRoles(roles: Role[]) {
   return (req: Request, res: Response, next: NextFunction) => {
-    // Controler si l'utilisateur qui fait la requête (req) fourni un JWT et que le rôle associé à ce JWT est l'un des rôles 'roles'
+    // Check that the request provides a JWT and that its role is one of the allowed `roles`
     const accessToken = extractAccessTokenFromRequest(req);
-    
-    // Décoder et valider l'accès token
+
+    // Decode and validate the access token
     const { userId, userRole } = decodeJWT(accessToken);
 
-    // Accrocher le role et userId à `req` pour s'en reservir dans les controleurs futurs
+    // Attach the role and userId to `req` so downstream controllers can use them
     req.userId = userId;
     req.userRole = userRole;
 
-    // Vérifier le rôle de l'utilisateur
+    // Check the user's role
     if (! roles.includes(userRole)) {
       throw new ForbiddenError(`Forbidden access for user with role: ${userRole}`);
     }
 
-    // Sinon on laisse passer
+    // Otherwise let the request through
     next();
   };
 }
